@@ -1,0 +1,240 @@
+:root {
+  --bg-deep: #181716;
+  --bg-glow: #23211f;
+  --seam: #181716;
+  --interior: #1c1b1a;
+  --ink-muted: #6e6962;
+  --ink-soft: #a9a297;
+  --ink-bright: #f4eee4;
+  --accent-home: #f4945e;
+  --accent-tritone: #f5d882;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at 50% 46%, var(--bg-glow) 0%, var(--bg-deep) 74%);
+  color: var(--ink-bright);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
+    'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 16px)
+    env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 16px);
+  gap: 14px;
+}
+
+.dial-mount {
+  width: min(90vmin, 540px);
+  height: min(90vmin, 540px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.dial-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.dial-interior {
+  fill: var(--interior);
+}
+
+/* Outer clock hour numerals */
+.hour-numeral {
+  font-size: 13px;
+  font-weight: 500;
+  fill: #54504b;
+  text-anchor: middle;
+  dominant-baseline: central;
+  letter-spacing: 0.02em;
+}
+
+.hour-numeral--lit {
+  fill: var(--ink-muted);
+}
+
+/* Wedges */
+.wedge {
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.wedge-shape {
+  stroke: var(--seam);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  transition: filter 140ms ease, opacity 160ms ease, transform 140ms ease;
+  transform-origin: 0px 0px;
+}
+
+.wedge--lit:hover .wedge-shape {
+  filter: brightness(1.06);
+}
+
+.wedge--dark .wedge-shape {
+  opacity: 0.94;
+}
+
+.wedge--dark:hover .wedge-shape {
+  filter: brightness(1.22);
+}
+
+.wedge--active .wedge-shape {
+  filter: brightness(1.14) saturate(1.08);
+  transform: scale(1.018);
+}
+
+.wedge--dark.wedge--active .wedge-shape {
+  filter: brightness(1.42);
+  transform: scale(1.014);
+}
+
+.wedge:focus-visible .wedge-shape {
+  stroke: var(--accent-home);
+  stroke-width: 3.5;
+}
+
+.wedge-label {
+  font-size: 25px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  letter-spacing: -0.02em;
+}
+
+.wedge-label--home {
+  font-size: 27px;
+}
+
+.wedge-label--dark {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.wedge-sublabel {
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+
+/* Home anchor & interior geometry */
+.home-anchor-dot {
+  fill: var(--accent-home);
+  pointer-events: none;
+}
+
+.centre-pivot {
+  fill: #3a3733;
+  pointer-events: none;
+}
+
+.centre-hit-target {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.centre-hit-target:focus-visible {
+  stroke: rgba(244, 148, 94, 0.45);
+  stroke-width: 1.5;
+}
+
+/* Chord polygon drawn inside the dial */
+.chord-polygon {
+  fill: rgba(255, 249, 238, 0.08);
+  stroke: rgba(255, 249, 238, 0.88);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: opacity 160ms ease;
+}
+
+.chord-polygon--outside {
+  fill: rgba(235, 228, 215, 0.045);
+  stroke: rgba(220, 212, 198, 0.48);
+  stroke-dasharray: 5 4;
+}
+
+.chord-tritone-line {
+  stroke: var(--accent-tritone);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.chord-vertex {
+  stroke: var(--interior);
+  stroke-width: 1.5;
+}
+
+/* Pull-only detail slot: completely invisible and empty at rest */
+.pull-detail {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.pull-detail--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pull-primary {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-bright);
+  letter-spacing: 0.04em;
+}
+
+.pull-secondary {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 480px) {
+  .dial-mount {
+    width: min(94vw, 94vmin);
+    height: min(94vw, 94vmin);
+  }
+}
