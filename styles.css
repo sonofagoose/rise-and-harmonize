@@ -1,12 +1,12 @@
 :root {
-  --bg-deep: #181716;
-  --bg-glow: #23211f;
-  --seam: #181716;
-  --interior: #1c1b1a;
-  --ink-muted: #6e6962;
+  --bg-deep: #161514;
+  --bg-glow: #22201e;
+  --seam: #161514;
+  --interior: #1a1918;
+  --ink-muted: #767068;
   --ink-soft: #a9a297;
   --ink-bright: #f4eee4;
-  --accent-home: #f4945e;
+  --accent-home: #f2846b;
   --accent-tritone: #f5d882;
 }
 
@@ -40,14 +40,14 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 16px)
-    env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 16px);
-  gap: 14px;
+  padding: env(safe-area-inset-top, 14px) env(safe-area-inset-right, 14px)
+    env(safe-area-inset-bottom, 14px) env(safe-area-inset-left, 14px);
+  gap: 12px;
 }
 
 .dial-mount {
-  width: min(90vmin, 540px);
-  height: min(90vmin, 540px);
+  width: min(92vmin, 590px);
+  height: min(92vmin, 590px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,21 +65,39 @@ body {
   fill: var(--interior);
 }
 
+/* Subtle outer arc linking the 7 C-major scale-note hours (11 to 5) */
+.scale-fan-arc {
+  fill: none;
+  stroke: rgba(242, 200, 100, 0.24);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Luminous hairline framing the 7-chord C major neighbourhood */
+.key-neighbourhood-frame {
+  fill: none;
+  stroke: rgba(255, 249, 238, 0.52);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 /* Outer clock hour numerals */
 .hour-numeral {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  fill: #54504b;
+  fill: #514d48;
   text-anchor: middle;
   dominant-baseline: central;
   letter-spacing: 0.02em;
 }
 
-.hour-numeral--lit {
+.hour-numeral--scale {
   fill: var(--ink-muted);
 }
 
-/* Wedges */
+/* Wedges across all 3 rings */
 .wedge {
   cursor: pointer;
   outline: none;
@@ -88,42 +106,37 @@ body {
 
 .wedge-shape {
   stroke: var(--seam);
-  stroke-width: 3.5;
+  stroke-width: 2.6;
   stroke-linejoin: round;
-  transition: filter 140ms ease, opacity 160ms ease, transform 140ms ease;
+  transition: filter 130ms ease, opacity 150ms ease, transform 130ms ease;
   transform-origin: 0px 0px;
 }
 
 .wedge--lit:hover .wedge-shape {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
 }
 
-.wedge--dark .wedge-shape {
-  opacity: 0.94;
-}
-
-.wedge--dark:hover .wedge-shape {
-  filter: brightness(1.22);
+.wedge--muted:hover .wedge-shape {
+  filter: brightness(1.36) saturate(1.22);
 }
 
 .wedge--active .wedge-shape {
   filter: brightness(1.14) saturate(1.08);
-  transform: scale(1.018);
+  transform: scale(1.016);
 }
 
-.wedge--dark.wedge--active .wedge-shape {
-  filter: brightness(1.42);
+.wedge--muted.wedge--active .wedge-shape {
+  filter: brightness(1.68) saturate(1.42);
   transform: scale(1.014);
 }
 
 .wedge:focus-visible .wedge-shape {
-  stroke: var(--accent-home);
-  stroke-width: 3.5;
+  stroke: #fff7eb;
+  stroke-width: 3;
 }
 
+/* Typography sized per concentric ring */
 .wedge-label {
-  font-size: 25px;
-  font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -131,16 +144,54 @@ body {
 }
 
 .wedge-label--home {
-  font-size: 27px;
+  font-size: 24px;
+  font-weight: 700;
 }
 
-.wedge-label--dark {
+.wedge-label--major {
   font-size: 22px;
+  font-weight: 700;
+}
+
+.wedge-label--major.wedge-label--muted {
+  font-size: 19px;
   font-weight: 600;
 }
 
-.wedge-sublabel {
+.wedge-label--enharmonic {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wedge-label--enharmonic-sub {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.wedge-label--minor {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.wedge-label--minor.wedge-label--muted {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.wedge-label--dim {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.wedge-label--dim.wedge-label--muted {
   font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.wedge-sublabel {
+  font-size: 9.5px;
   font-weight: 600;
   text-anchor: middle;
   dominant-baseline: central;
@@ -156,7 +207,7 @@ body {
 }
 
 .centre-pivot {
-  fill: #3a3733;
+  fill: #3d3935;
   pointer-events: none;
 }
 
@@ -167,40 +218,40 @@ body {
 }
 
 .centre-hit-target:focus-visible {
-  stroke: rgba(244, 148, 94, 0.45);
+  stroke: rgba(242, 132, 107, 0.45);
   stroke-width: 1.5;
 }
 
-/* Chord polygon drawn inside the dial */
+/* Chord polygon drawn inside the open centre */
 .chord-polygon {
-  fill: rgba(255, 249, 238, 0.08);
+  fill: rgba(255, 249, 238, 0.085);
   stroke: rgba(255, 249, 238, 0.88);
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linejoin: round;
-  transition: opacity 160ms ease;
+  transition: opacity 150ms ease;
 }
 
 .chord-polygon--outside {
-  fill: rgba(235, 228, 215, 0.045);
-  stroke: rgba(220, 212, 198, 0.48);
-  stroke-dasharray: 5 4;
+  fill: rgba(235, 228, 215, 0.055);
+  stroke: rgba(230, 222, 208, 0.62);
+  stroke-dasharray: 4.5 3.5;
 }
 
 .chord-tritone-line {
   stroke: var(--accent-tritone);
-  stroke-width: 2.2;
+  stroke-width: 2.1;
   stroke-linecap: round;
   opacity: 0.92;
 }
 
 .chord-vertex {
   stroke: var(--interior);
-  stroke-width: 1.5;
+  stroke-width: 1.4;
 }
 
 /* Pull-only detail slot: completely invisible and empty at rest */
 .pull-detail {
-  min-height: 44px;
+  min-height: 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -232,9 +283,9 @@ body {
   letter-spacing: 0.02em;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 500px) {
   .dial-mount {
-    width: min(94vw, 94vmin);
-    height: min(94vw, 94vmin);
+    width: min(96vw, 94vmin);
+    height: min(96vw, 94vmin);
   }
 }

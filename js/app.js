@@ -14,15 +14,15 @@
   const synth = RH.createSynth();
   const dial = RH.createDial(dialMount);
 
-  const activePointers = new Map(); // pointerId -> { place, handle }
-  const activeKeys = new Map(); // key -> { place, handle }
-  let lastPlayedPlace = null;
+  const activePointers = new Map(); // pointerId -> { chordId, handle }
+  const activeKeys = new Map(); // key -> { chordId, handle }
+  let lastPlayedChordId = null;
   let pullDepth = 0; // 0 = hidden (default at rest), 1 = chord + notes, 2 = harmonic relation
 
   function renderPullDetail() {
     if (!pullCard || !pullPrimary || !pullSecondary) return;
 
-    if (pullDepth === 0 || lastPlayedPlace === null) {
+    if (pullDepth === 0 || lastPlayedChordId === null) {
       pullCard.classList.remove('pull-detail--visible');
       pullCard.setAttribute('aria-hidden', 'true');
       pullPrimary.textContent = '';
@@ -30,31 +30,35 @@
       return;
     }
 
-    const info = RH.getPlace(lastPlayedPlace);
-    pullPrimary.textContent = `${info.chordName}  ·  ${info.notes.join('  ')}`;
-    pullSecondary.textContent = pullDepth >= 2 ? info.relation : '';
+    const chord = RH.getChord(lastPlayedChordId);
+    if (!chord) return;
+
+    pullPrimary.textContent = `${chord.name}  ·  ${chord.notes.join('  ')}`;
+    pullSecondary.textContent = pullDepth >= 2 ? chord.relation : '';
     pullCard.classList.add('pull-detail--visible');
     pullCard.setAttribute('aria-hidden', 'false');
   }
 
-  function triggerPlace(place) {
-    const info = RH.getPlace(place);
-    const polygonPlaces = RH.getPolygonPlacesForPlace(info.place);
-    const velocity = info.inFan ? 1.0 : 0.68;
+  function triggerChord(chordId) {
+    const chord = RH.getChord(chordId);
+    if (!chord) return null;
 
-    const handle = synth.playChord(info.midi, {
+    const polygonPlaces = RH.getPolygonPlacesForChord(chord);
+    const velocity = chord.inKey ? 1.0 : 0.82;
+
+    const handle = synth.playChord(chord.midi, {
       velocity,
-      minHoldSec: 0.52,
-      releaseSec: 1.15,
+      minHoldSec: 0.56,
+      releaseSec: 1.25,
       crossfadePrevious: true,
     });
 
-    lastPlayedPlace = info.place;
-    dial.setActivePlace(info.place);
+    lastPlayedChordId = chord.id;
+    dial.setActiveChord(chord.id);
     dial.showChordPolygon(polygonPlaces, {
-      rootPlace: info.place,
-      accentColor: info.inFan ? info.fill : '#b8b0a4',
-      outsideFan: !info.inFan,
+      rootPlace: chord.rootPlace,
+      accentColor: chord.fillLit,
+      outsideKey: !chord.inKey,
     });
 
     if (pullDepth > 0) {
@@ -68,12 +72,12 @@
     if (!entry) return;
     entry.handle.release();
     if (activePointers.size === 0 && activeKeys.size === 0) {
-      dial.setActivePlace(null);
+      dial.setActiveChord(null);
     }
   }
 
-  // Bind pointer interactions on all 12 wedges (lit fan + softly playable dark wedges).
-  for (const [place, wedgeEl] of dial.wedgeNodes.entries()) {
+  // Bind pointer and keyboard interactions across all 36 chords on the full Circle of Fifths.
+  for (const [chordId, wedgeEl] of dial.wedgeNodes.entries()) {
     wedgeEl.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       if (wedgeEl.setPointerCapture) {
@@ -81,8 +85,10 @@
           wedgeEl.setPointerCapture(event.pointerId);
         } catch (_) {}
       }
-      const handle = triggerPlace(place);
-      activePointers.set(event.pointerId, { place, handle });
+      const handle = triggerChord(chordId);
+      if (handle) {
+        activePointers.set(event.pointerId, { chordId, handle });
+      }
     });
 
     const onPointerEnd = (event) => {
@@ -95,20 +101,19 @@
     wedgeEl.addEventListener('pointerup', onPointerEnd);
     wedgeEl.addEventListener('pointercancel', onPointerEnd);
 
-    // Keyboard accessibility on focused wedges.
     wedgeEl.addEventListener('keydown', (event) => {
       if (event.repeat) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        const keyId = `wedge-${place}`;
-        const handle = triggerPlace(place);
-        activeKeys.set(keyId, { place, handle });
+        const keyId = `wedge-${chordId}`;
+        const handle = triggerChord(chordId);
+        if (handle) activeKeys.set(keyId, { chordId, handle });
       }
     });
 
     wedgeEl.addEventListener('keyup', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
-        const keyId = `wedge-${place}`;
+        const keyId = `wedge-${chordId}`;
         const entry = activeKeys.get(keyId);
         if (!entry) return;
         activeKeys.delete(keyId);
@@ -119,7 +124,7 @@
 
   // Pull-only detail toggle on centre tap (silent at rest; nothing explained unless asked).
   function cyclePullDetail() {
-    if (lastPlayedPlace === null) return;
+    if (lastPlayedChordId === null) return;
     pullDepth = (pullDepth + 1) % 3;
     renderPullDetail();
   }
@@ -136,15 +141,15 @@
     }
   });
 
-  // Quick desktop auditioning: keys 1–7 play the C major fan clockwise (F, C, G, Dm, Am, Em, B°).
-  const KEY_TO_PLACE = {
-    1: 11, // F
-    2: 0,  // C (home)
-    3: 1,  // G
-    4: 2,  // Dm
-    5: 3,  // Am
-    6: 4,  // Em
-    7: 5,  // B°
+  // Quick desktop auditioning: keys 1–7 play the C major neighbourhood (F, C, G, Dm, Am, Em, B°).
+  const KEY_TO_CHORD = {
+    1: 'major-11', // F
+    2: 'major-0',  // C (home)
+    3: 'major-1',  // G
+    4: 'minor-11', // Dm
+    5: 'minor-0',  // Am
+    6: 'minor-1',  // Em
+    7: 'dim-0',    // B°
   };
 
   window.addEventListener('keydown', (event) => {
@@ -156,10 +161,10 @@
       dial.clearVisuals();
       return;
     }
-    if (Object.prototype.hasOwnProperty.call(KEY_TO_PLACE, event.key)) {
-      const place = KEY_TO_PLACE[event.key];
-      const handle = triggerPlace(place);
-      activeKeys.set(event.key, { place, handle });
+    if (Object.prototype.hasOwnProperty.call(KEY_TO_CHORD, event.key)) {
+      const chordId = KEY_TO_CHORD[event.key];
+      const handle = triggerChord(chordId);
+      if (handle) activeKeys.set(event.key, { chordId, handle });
     }
   });
 
@@ -175,14 +180,14 @@
     for (const entry of activeKeys.values()) entry.handle.release(0.3, true);
     activePointers.clear();
     activeKeys.clear();
-    dial.setActivePlace(null);
+    dial.setActiveChord(null);
   });
 
   // Read-only diagnostics hook for automated browser verification.
   root.__RH_DEBUG__ = {
     getState() {
       return {
-        lastPlayedPlace,
+        lastPlayedChordId,
         pullDepth,
         dial: dial.getState(),
         audio: synth.getDiagnostics(),

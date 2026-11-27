@@ -15,8 +15,8 @@
   // roots read clearly on small phone speakers via the missing fundamental.
   const BASS_HARMONICS = Object.freeze([0, 1.0, 0.85, 0.55, 0.35, 0.18, 0.08, 0.04]);
 
-  // Warm felt-piano / harmonium upper voice spectrum (smooth roll-off, never harsh).
-  const UPPER_HARMONICS = Object.freeze([0, 1.0, 0.48, 0.24, 0.12, 0.05, 0.025]);
+  // Warm felt-piano / celesta-Rhodes hybrid spectrum (rich body, soft upper roll-off).
+  const UPPER_HARMONICS = Object.freeze([0, 1.0, 0.52, 0.28, 0.14, 0.065, 0.03, 0.015]);
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -32,20 +32,19 @@
   function createWarmRoomImpulse(ctx, durationSec) {
     const length = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
     const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-    const rand = mulberry32(0x52484d31);
-    const alpha = 0.16; // gentle single-pole low-pass warmth
+    const rand = mulberry32(0x52484d32);
+    const alpha = 0.15;
 
     for (let ch = 0; ch < 2; ch++) {
       const data = buffer.getChannelData(ch);
       let lp = 0;
       for (let i = 0; i < length; i++) {
         const t = i / length;
-        // Soft 14 ms pre-delay bloom followed by smooth exponential room tail.
-        const swell = Math.min(1, i / (ctx.sampleRate * 0.014));
-        const decay = Math.pow(1 - t, 2.8);
+        const swell = Math.min(1, i / (ctx.sampleRate * 0.016));
+        const decay = Math.pow(1 - t, 2.55);
         const white = rand() * 2 - 1;
         lp = lp + alpha * (white - lp);
-        data[i] = lp * swell * decay * 0.65;
+        data[i] = lp * swell * decay * 0.7;
       }
     }
     return buffer;
@@ -90,18 +89,24 @@
       chordBus.gain.value = 1.0;
 
       const dryGain = ctx.createGain();
-      dryGain.gain.value = 0.9;
+      dryGain.gain.value = 0.88;
 
       const convolver = ctx.createConvolver();
-      convolver.buffer = createWarmRoomImpulse(ctx, 1.35);
+      convolver.buffer = createWarmRoomImpulse(ctx, 1.55);
 
       const wetGain = ctx.createGain();
-      wetGain.gain.value = 0.14;
+      wetGain.gain.value = 0.18;
+
+      const bodyEq = ctx.createBiquadFilter();
+      bodyEq.type = 'peaking';
+      bodyEq.frequency.value = 340;
+      bodyEq.Q.value = 0.9;
+      bodyEq.gain.value = 1.6;
 
       const warmthShelf = ctx.createBiquadFilter();
       warmthShelf.type = 'highshelf';
-      warmthShelf.frequency.value = 4200;
-      warmthShelf.gain.value = -2.5;
+      warmthShelf.frequency.value = 3900;
+      warmthShelf.gain.value = -2.8;
 
       const compressor = ctx.createDynamicsCompressor();
       compressor.threshold.value = -14;
@@ -123,8 +128,9 @@
       chordBus.connect(convolver);
       convolver.connect(wetGain);
 
-      dryGain.connect(warmthShelf);
-      wetGain.connect(warmthShelf);
+      dryGain.connect(bodyEq);
+      wetGain.connect(bodyEq);
+      bodyEq.connect(warmthShelf);
       warmthShelf.connect(compressor);
       compressor.connect(analyser);
       analyser.connect(masterGain);
@@ -144,8 +150,8 @@
     function playChord(midiNotes, options) {
       const opts = options || {};
       const velocity = typeof opts.velocity === 'number' ? opts.velocity : 1.0;
-      const minHoldSec = typeof opts.minHoldSec === 'number' ? opts.minHoldSec : 0.52;
-      const releaseSec = typeof opts.releaseSec === 'number' ? opts.releaseSec : 1.15;
+      const minHoldSec = typeof opts.minHoldSec === 'number' ? opts.minHoldSec : 0.56;
+      const releaseSec = typeof opts.releaseSec === 'number' ? opts.releaseSec : 1.25;
       const crossfadePrevious = opts.crossfadePrevious !== false;
 
       const audioCtx = initContext();
@@ -153,16 +159,16 @@
         audioCtx.resume().catch(() => {});
       }
 
-      // Gently crossfade any previously ringing chords so progressions stay crisp.
       if (crossfadePrevious) {
         for (const prev of Array.from(ringingHandles)) {
-          prev.fadeOutNow(0.24);
+          prev.fadeOutNow(0.26);
         }
       }
 
       const now = audioCtx.currentTime;
       const sorted = midiNotes.slice().sort((a, b) => a - b);
       const upperCount = Math.max(1, sorted.length - 1);
+      const panSpread = [-0.06, -0.22, 0.08, 0.24];
 
       const chordGain = audioCtx.createGain();
       chordGain.gain.setValueAtTime(1.0, now);
@@ -174,35 +180,44 @@
       sorted.forEach((midi, idx) => {
         const isBass = idx === 0;
         const freq = theory.midiToFreq(midi);
-        const onset = now + idx * 0.0045; // subtle human-hand micro-roll
+        const onset = now + idx * 0.0065; // gentle pianist micro-roll
 
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.Q.value = isBass ? 0.7 : 0.65;
-        filter.frequency.setValueAtTime(isBass ? 1950 : 2800, onset);
+        filter.Q.value = isBass ? 0.72 : 0.65;
+        filter.frequency.setValueAtTime(isBass ? 2100 : 3200, onset);
         filter.frequency.exponentialRampToValueAtTime(
-          isBass ? 960 : 1220,
-          onset + 0.36
+          isBass ? 920 : 1180,
+          onset + 0.42
         );
 
         const voiceGain = audioCtx.createGain();
         const peakLevel = isBass
           ? 0.34 * velocity
           : (0.24 / Math.sqrt(upperCount)) * velocity;
-        const sustainLevel = Math.max(0.0002, peakLevel * 0.62);
+        const sustainLevel = Math.max(0.0002, peakLevel * 0.58);
 
         voiceGain.gain.setValueAtTime(0.0001, now);
         voiceGain.gain.setValueAtTime(0.0001, onset);
-        voiceGain.gain.linearRampToValueAtTime(peakLevel, onset + 0.022);
-        voiceGain.gain.exponentialRampToValueAtTime(sustainLevel, onset + 0.44);
-        // Gentle long acoustic piano/harmonium sustain drift if held indefinitely.
+        voiceGain.gain.linearRampToValueAtTime(peakLevel, onset + 0.018);
+        voiceGain.gain.exponentialRampToValueAtTime(sustainLevel, onset + 0.46);
         voiceGain.gain.exponentialRampToValueAtTime(
-          Math.max(0.0002, sustainLevel * 0.55),
-          onset + 4.8
+          Math.max(0.0002, sustainLevel * 0.5),
+          onset + 5.0
         );
 
+        // Gentle stereo placement (folds cleanly to mono on phone speakers).
+        let outputTarget = chordGain;
+        if (typeof audioCtx.createStereoPanner === 'function') {
+          const panner = audioCtx.createStereoPanner();
+          panner.pan.value = panSpread[idx % panSpread.length];
+          panner.connect(chordGain);
+          outputTarget = panner;
+          nodesToDisconnect.push(panner);
+        }
+
         filter.connect(voiceGain);
-        voiceGain.connect(chordGain);
+        voiceGain.connect(outputTarget);
         nodesToDisconnect.push(filter, voiceGain);
 
         if (isBass) {
@@ -216,16 +231,16 @@
           const oscBody = audioCtx.createOscillator();
           oscBody.setPeriodicWave(upperWave);
           oscBody.frequency.setValueAtTime(freq, onset);
-          oscBody.detune.setValueAtTime(1.8, onset);
+          oscBody.detune.setValueAtTime(2.0, onset);
           const bodyGain = audioCtx.createGain();
-          bodyGain.gain.value = 0.24;
+          bodyGain.gain.value = 0.26;
           oscBody.connect(bodyGain);
           bodyGain.connect(filter);
           oscBody.start(onset);
           oscillators.push(oscBody);
           nodesToDisconnect.push(bodyGain);
         } else {
-          const detunes = [-2.2, 2.2];
+          const detunes = [-2.4, 2.4];
           for (const d of detunes) {
             const osc = audioCtx.createOscillator();
             osc.setPeriodicWave(upperWave);
@@ -235,6 +250,21 @@
             osc.start(onset);
             oscillators.push(osc);
           }
+
+          // Subtle felt-tine onset bloom (2nd harmonic sine fading over 130 ms).
+          const tine = audioCtx.createOscillator();
+          tine.type = 'sine';
+          tine.frequency.setValueAtTime(freq * 2, onset);
+          const tineGain = audioCtx.createGain();
+          tineGain.gain.setValueAtTime(0.0001, now);
+          tineGain.gain.setValueAtTime(0.0001, onset);
+          tineGain.gain.linearRampToValueAtTime(0.045 * velocity, onset + 0.009);
+          tineGain.gain.exponentialRampToValueAtTime(0.0001, onset + 0.16);
+          tine.connect(tineGain);
+          tineGain.connect(outputTarget);
+          tine.start(onset);
+          tine.stop(onset + 0.18);
+          nodesToDisconnect.push(tineGain);
         }
       });
 
@@ -288,7 +318,7 @@
         fadeOutNow(fadeSec) {
           released = true;
           activeHandles.delete(handle);
-          const fade = typeof fadeSec === 'number' ? fadeSec : 0.24;
+          const fade = typeof fadeSec === 'number' ? fadeSec : 0.26;
           scheduleStop(audioCtx.currentTime, fade);
         },
         dispose() {

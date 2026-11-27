@@ -22,7 +22,6 @@ test('twelve places run clockwise by fifths from home C at 12 o’clock (Call 8)
   const hours = theory.PLACES.map((p) => p.hour);
   assert.deepEqual(hours, [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
-  // Every step clockwise rises by 7 semitones (a perfect fifth).
   for (let i = 0; i < 12; i++) {
     assert.equal(theory.PLACES[i].pitchClass, (i * 7) % 12);
     assert.equal(theory.pitchClassToPlace(theory.PLACES[i].pitchClass), i);
@@ -30,83 +29,100 @@ test('twelve places run clockwise by fifths from home C at 12 o’clock (Call 8)
   }
 });
 
-test('C major lit fan spans places 11 to 5 with the seven diatonic chords', () => {
-  assert.deepEqual(theory.FAN_C_MAJOR, [11, 0, 1, 2, 3, 4, 5]);
+test('full 3-ring Circle of Fifths contains all 36 chords with exact relative-minor & vii° alignments', () => {
+  assert.equal(theory.CHORDS.length, 36);
 
-  const fan = theory.getFanPlaces();
+  for (let slice = 0; slice < 12; slice++) {
+    const maj = theory.getChord(`major-${slice}`);
+    const min = theory.getChord(`minor-${slice}`);
+    const dim = theory.getChord(`dim-${slice}`);
+
+    assert.ok(maj && min && dim, `Slice ${slice} must have major, minor, and dim chords`);
+    assert.equal(maj.rootPlace, slice);
+    assert.equal(min.rootPlace, (slice + 3) % 12, `Slice ${slice} relative minor must sit +3 fifths`);
+    assert.equal(dim.rootPlace, (slice + 5) % 12, `Slice ${slice} vii° must sit +5 fifths`);
+
+    // Verify triad pitch-class formulas (major 0-4-7, minor 0-3-7, dim 0-3-6).
+    const checkTriad = (chord, intervals) => {
+      assert.equal(chord.midi.length, 4);
+      assert.equal(chord.midi[0] % 12, chord.pitchClass, `${chord.symbol} bass must be root`);
+      const pcs = new Set(chord.midi.map((m) => m % 12));
+      const expected = new Set(intervals.map((iv) => (chord.pitchClass + iv) % 12));
+      assert.deepEqual(pcs, expected, `${chord.symbol} triad pitch classes mismatch`);
+    };
+
+    checkTriad(maj, [0, 4, 7]);
+    checkTriad(min, [0, 3, 7]);
+    checkTriad(dim, [0, 3, 6]);
+  }
+});
+
+test('C major lit neighbourhood has exact 7 chords: F, C, G outside; Dm, Am, Em inside; B° at centre', () => {
+  const litChords = theory.CHORDS.filter((c) => c.inKey);
+  assert.equal(litChords.length, 7);
+
+  const keyC = theory.getKeyCChords();
   assert.deepEqual(
-    fan.map((p) => p.chordSymbol),
+    keyC.map((c) => c.symbol),
     ['F', 'C', 'G', 'Dm', 'Am', 'Em', 'B°']
   );
-  assert.deepEqual(
-    fan.map((p) => p.quality),
-    ['major', 'major', 'major', 'minor', 'minor', 'minor', 'diminished']
-  );
 
-  // Dark places 6..10 are outside the C major fan.
-  for (const place of [6, 7, 8, 9, 10]) {
-    assert.equal(theory.getPlace(place).inFan, false);
-  }
+  // Outer majors sit at slices 11, 0, 1; relative minors sit right inside them at 11, 0, 1; B° at 0.
+  assert.deepEqual(
+    keyC.map((c) => `${c.ring}-${c.slice}`),
+    ['major-11', 'major-0', 'major-1', 'minor-11', 'minor-0', 'minor-1', 'dim-0']
+  );
 });
 
 test('12-TET tuning math (Call 7) uses A4 = 440 Hz accurately', () => {
   assert.equal(theory.CONCERT_A4_HZ, 440);
   assert.ok(Math.abs(theory.midiToFreq(69) - 440) < 1e-9);
-  assert.ok(Math.abs(theory.midiToFreq(60) - 261.6255653) < 1e-5); // C4
-  assert.ok(Math.abs(theory.midiToFreq(48) - 130.81278265) < 1e-5); // C3
-  assert.ok(Math.abs(theory.midiToFreq(55) - 195.99771799) < 1e-5); // G3
+  assert.ok(Math.abs(theory.midiToFreq(60) - 261.6255653) < 1e-5);
+  assert.ok(Math.abs(theory.midiToFreq(48) - 130.81278265) < 1e-5);
+  assert.ok(Math.abs(theory.midiToFreq(55) - 195.99771799) < 1e-5);
   assert.ok(Math.abs(theory.midiToFreq(67) / theory.midiToFreq(60) - Math.pow(2, 7 / 12)) < 1e-9);
 });
 
-test('all seven diatonic chord voicings stay strictly inside C major and map to exact polygons', () => {
+test('all 7 C-major chords stay strictly inside C major and map to exact clock-hour polygons', () => {
   const cMajorPitchClasses = new Set([0, 2, 4, 5, 7, 9, 11]);
   const expectedPolygons = {
-    11: [11, 3, 0], // F: F, A, C
-    0: [0, 4, 1],   // C: C, E, G
-    1: [1, 5, 2],   // G: G, B, D
-    2: [2, 11, 3],  // Dm: D, F, A
-    3: [3, 0, 4],   // Am: A, C, E
-    4: [4, 1, 5],   // Em: E, G, B
-    5: [5, 2, 11],  // B°: B, D, F
+    'major-11': [0, 3, 11], // F:  F, A, C
+    'major-0': [0, 1, 4],   // C:  C, E, G
+    'major-1': [1, 2, 5],   // G:  G, B, D
+    'minor-11': [2, 3, 11], // Dm: D, F, A
+    'minor-0': [0, 3, 4],   // Am: A, C, E
+    'minor-1': [1, 4, 5],   // Em: E, G, B
+    'dim-0': [2, 5, 11],    // B°: B, D, F
   };
 
-  for (const place of theory.FAN_C_MAJOR) {
-    const info = theory.getPlace(place);
-    assert.equal(info.midi.length, 4, `${info.chordSymbol} should have 4 voices`);
-
-    // Lowest MIDI note must match the chord's root pitch class.
-    assert.equal(info.midi[0] % 12, info.pitchClass, `${info.chordSymbol} bass must be root`);
-
-    // Every note must lie inside C major.
-    for (const m of info.midi) {
-      assert.ok(
-        cMajorPitchClasses.has(m % 12),
-        `${info.chordSymbol} contains non-diatonic MIDI ${m}`
-      );
+  for (const chord of theory.getKeyCChords()) {
+    for (const m of chord.midi) {
+      assert.ok(cMajorPitchClasses.has(m % 12), `${chord.symbol} has non-diatonic MIDI ${m}`);
     }
 
-    // Polygon places must match the exact expected chord vertices.
-    const poly = theory.getPolygonPlacesForPlace(place);
-    assert.deepEqual(
-      poly.slice().sort((a, b) => a - b),
-      expectedPolygons[place].slice().sort((a, b) => a - b),
-      `${info.chordSymbol} polygon mismatch`
-    );
+    const poly = theory.getPolygonPlacesForChord(chord).slice().sort((a, b) => a - b);
+    assert.deepEqual(poly, expectedPolygons[chord.id], `${chord.symbol} polygon mismatch`);
 
-    // Every vertex of a diatonic chord sits inside the lit fan.
     for (const v of poly) {
-      assert.ok(theory.FAN_C_MAJOR.includes(v), `${info.chordSymbol} vertex ${v} outside fan`);
+      assert.ok(theory.FAN_C_MAJOR.includes(v), `${chord.symbol} vertex ${v} outside C scale fan`);
     }
   }
 });
 
-test('B° spans the exact F–B tritone diameter (places 5 and 11)', () => {
-  const bDimPoly = theory.getPolygonPlacesForPlace(5);
-  const tritones = theory.findTritonePairs(bDimPoly.slice().sort((a, b) => a - b));
-  assert.deepEqual(tritones, [[5, 11]]);
+test('every diminished chord spans an exact tritone diameter (6 places apart)', () => {
+  for (let slice = 0; slice < 12; slice++) {
+    const dim = theory.getChord(`dim-${slice}`);
+    const poly = theory.getPolygonPlacesForChord(dim).slice().sort((a, b) => a - b);
+    const tritones = theory.findTritonePairs(poly);
+    assert.equal(tritones.length, 1, `${dim.symbol} must contain exactly one tritone pair`);
+  }
 
-  // C major triad has no tritone.
-  assert.deepEqual(theory.findTritonePairs(theory.getPolygonPlacesForPlace(0)), []);
+  // B° specifically spans F (11) to B (5).
+  assert.deepEqual(
+    theory.findTritonePairs(theory.getPolygonPlacesForChord('dim-0').slice().sort((a, b) => a - b)),
+    [[5, 11]]
+  );
+  assert.deepEqual(theory.findTritonePairs(theory.getPolygonPlacesForChord('major-0')), []);
 });
 
 test('bass synth harmonics carry strong upper partials for small phone speakers', () => {
@@ -126,7 +142,6 @@ test('design laws: no streaks, points, badges, scores, or buzzer copy in static 
     const src = fs.readFileSync(path.join(rootDir, rel), 'utf8');
     assert.equal(gamification.test(src), false, `Forbidden term found in ${rel}`);
     if (rel !== 'js/dial.js') {
-      // SVG <polygon points="..."> uses the geometry attribute name; check all other files for "points".
       assert.equal(/\bpoints\b/i.test(src), false, `Forbidden term "points" found in ${rel}`);
     }
   }

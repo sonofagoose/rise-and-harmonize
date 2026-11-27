@@ -143,6 +143,14 @@ async function connectPageCDP(port) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+async function wedgeCenterPoint(cdp, chordId) {
+  return cdp.evaluate(`(() => {
+    const label = document.querySelector('.wedge[data-chord-id="${chordId}"] .wedge-label');
+    const r = label.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+}
+
 async function run() {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rh-chrome-'));
   const { server, url } = await startStaticServer();
@@ -180,54 +188,48 @@ async function run() {
     await loadDone;
     await sleep(250);
 
-    // 1. Resting state checks (silent until touched, zero pushed explanation, 7 lit wedges).
+    // 1. Resting state checks (full 36-chord Circle of Fifths, 7 lit C-major chords, silent until touched).
     const resting = await cdp.evaluate(`(() => {
       const svg = document.querySelector('.dial-svg');
       const rect = svg.getBoundingClientRect();
-      const lit = Array.from(document.querySelectorAll('.wedge--lit')).map((el) => Number(el.dataset.place));
+      const lit = Array.from(document.querySelectorAll('.wedge--lit')).map((el) => el.dataset.chordId);
       const all = document.querySelectorAll('.wedge').length;
       const pull = document.getElementById('pull-detail');
       return {
         allWedges: all,
-        litPlaces: lit,
-        svgWidth: rect.width,
-        svgHeight: rect.height,
+        litIds: lit,
         fitsViewport: rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight,
         pullHidden: pull.getAttribute('aria-hidden') === 'true' && pull.textContent.trim() === '',
         audioState: window.__RH_DEBUG__.getState().audio.state,
       };
     })()`);
 
-    assert.equal(resting.allWedges, 12, 'Expected 12 wedges on the circle');
+    assert.equal(resting.allWedges, 36, 'Expected 36 chords across the full 3-ring Circle of Fifths');
     assert.deepEqual(
-      resting.litPlaces.slice().sort((a, b) => a - b),
-      [0, 1, 2, 3, 4, 5, 11],
-      'Expected exact 7 lit wedges of C major'
+      resting.litIds.slice().sort(),
+      ['dim-0', 'major-0', 'major-1', 'major-11', 'minor-0', 'minor-1', 'minor-11'],
+      'Expected exact 7 lit C-major chords'
     );
     assert.ok(resting.fitsViewport, 'Dial should fit cleanly inside desktop viewport');
     assert.ok(resting.pullHidden, 'Pull detail must be hidden and empty at rest');
     assert.equal(resting.audioState, 'uninitialized', 'Audio must stay silent until touched (Call 11)');
     await cdp.screenshot('piece1-desktop-resting.png');
 
-    // 2. Click every one of the 7 lit wedges and verify live audio + exact chord polygon.
+    // 2. Click all 7 lit chords of C major and verify live audio + exact chord polygons.
     const expectedChords = [
-      { place: 11, symbol: 'F', poly: [0, 3, 11], tritone: false },
-      { place: 0, symbol: 'C', poly: [0, 1, 4], tritone: false },
-      { place: 1, symbol: 'G', poly: [1, 2, 5], tritone: false },
-      { place: 2, symbol: 'Dm', poly: [2, 3, 11], tritone: false },
-      { place: 3, symbol: 'Am', poly: [0, 3, 4], tritone: false },
-      { place: 4, symbol: 'Em', poly: [1, 4, 5], tritone: false },
-      { place: 5, symbol: 'B°', poly: [2, 5, 11], tritone: true },
+      { id: 'major-11', symbol: 'F', poly: [0, 3, 11], tritone: false },
+      { id: 'major-0', symbol: 'C', poly: [0, 1, 4], tritone: false },
+      { id: 'major-1', symbol: 'G', poly: [1, 2, 5], tritone: false },
+      { id: 'minor-11', symbol: 'Dm', poly: [2, 3, 11], tritone: false },
+      { id: 'minor-0', symbol: 'Am', poly: [0, 3, 4], tritone: false },
+      { id: 'minor-1', symbol: 'Em', poly: [1, 4, 5], tritone: false },
+      { id: 'dim-0', symbol: 'B°', poly: [2, 5, 11], tritone: true },
     ];
 
     const audioSummary = [];
 
     for (const item of expectedChords) {
-      const pt = await cdp.evaluate(`(() => {
-        const shape = document.querySelector('.wedge[data-place="${item.place}"] .wedge-shape');
-        const r = shape.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      })()`);
+      const pt = await wedgeCenterPoint(cdp, item.id);
 
       await cdp.send('Input.dispatchMouseEvent', {
         type: 'mousePressed',
@@ -245,7 +247,7 @@ async function run() {
         const tritoneEl = document.querySelector('.chord-tritone-line');
         return {
           audio: dbg.audio,
-          activePlace: dbg.dial.activePlace,
+          activeChordId: dbg.dial.activeChordId,
           polygonPlaces: polyEl ? polyEl.getAttribute('data-places').split(',').map(Number) : [],
           hasTritone: Boolean(tritoneEl),
           pullHidden: document.getElementById('pull-detail').getAttribute('aria-hidden') === 'true',
@@ -259,7 +261,7 @@ async function run() {
         snapshot.audio.energyAbove250Hz > 0,
         `${item.symbol}: Expected upper-partial energy above 250 Hz for phone speakers`
       );
-      assert.equal(snapshot.activePlace, item.place, `${item.symbol}: Active wedge mismatch`);
+      assert.equal(snapshot.activeChordId, item.id, `${item.symbol}: Active wedge mismatch`);
       assert.deepEqual(snapshot.polygonPlaces, item.poly, `${item.symbol}: Polygon vertices mismatch`);
       assert.equal(snapshot.hasTritone, item.tritone, `${item.symbol}: Tritone diameter highlight mismatch`);
       assert.ok(snapshot.pullHidden, `${item.symbol}: Touching a wedge alone must not push explanations`);
@@ -272,9 +274,9 @@ async function run() {
         upperEnergy: Number(snapshot.audio.energyAbove250Hz.toExponential(2)),
       });
 
-      if (item.place === 0) {
+      if (item.id === 'major-0') {
         await cdp.screenshot('piece1-desktop-active-C.png');
-      } else if (item.place === 5) {
+      } else if (item.id === 'dim-0') {
         await cdp.screenshot('piece1-desktop-active-Bdim.png');
       }
 
@@ -288,41 +290,25 @@ async function run() {
       await sleep(80);
     }
 
-    // 3. Test dark (out-of-key) wedge A♭ (place 8): softly playable, dashed outside-fan polygon.
-    const abPt = await cdp.evaluate(`(() => {
-      const shape = document.querySelector('.wedge[data-place="8"] .wedge-shape');
-      const r = shape.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    })()`);
-    await cdp.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed',
-      x: abPt.x,
-      y: abPt.y,
-      button: 'left',
-      clickCount: 1,
-    });
-    await sleep(150);
-    const abState = await cdp.evaluate(`(() => ({
-      rms: window.__RH_DEBUG__.getState().audio.rms,
-      outsideClass: Boolean(document.querySelector('.chord-polygon--outside')),
-    }))()`);
-    assert.ok(abState.rms > 0.002, 'Dark wedge A♭ should still sound softly when touched');
-    assert.ok(abState.outsideClass, 'Dark wedge polygon should visually indicate reaching outside the fan');
-    await cdp.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      x: abPt.x,
-      y: abPt.y,
-      button: 'left',
-      clickCount: 1,
-    });
-    await sleep(80);
+    // 3. Test outside-key chords on the full circle: D major (major-2) and Fm (minor-8).
+    for (const outId of ['major-2', 'minor-8']) {
+      const pt = await wedgeCenterPoint(cdp, outId);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
+      await sleep(140);
+      const st = await cdp.evaluate(`(() => ({
+        rms: window.__RH_DEBUG__.getState().audio.rms,
+        outsideClass: Boolean(document.querySelector('.chord-polygon--outside')),
+        activeId: window.__RH_DEBUG__.getState().dial.activeChordId,
+      }))()`);
+      assert.equal(st.activeId, outId);
+      assert.ok(st.rms > 0.003, `${outId} should sound cleanly when touched`);
+      assert.ok(st.outsideClass, `${outId} polygon should indicate reaching outside the key of C`);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
+      await sleep(70);
+    }
 
     // 4. Test pull-only centre tap reveal (depth 0 -> 1 -> 2 -> 0) after playing G.
-    const gPt = await cdp.evaluate(`(() => {
-      const shape = document.querySelector('.wedge[data-place="1"] .wedge-shape');
-      const r = shape.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    })()`);
+    const gPt = await wedgeCenterPoint(cdp, 'major-1');
     await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: gPt.x, y: gPt.y, button: 'left', clickCount: 1 });
     await sleep(60);
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: gPt.x, y: gPt.y, button: 'left', clickCount: 1 });
@@ -383,7 +369,7 @@ async function run() {
     assert.deepEqual(consoleErrors, [], `Console errors encountered: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageExceptions, [], `Uncaught exceptions encountered: ${pageExceptions.join('; ')}`);
 
-    console.log('Browser verification passed across all 7 lit chords, dark wedge A♭, pull reveal, and mobile layout:');
+    console.log('Browser verification passed across all 7 C-major chords, outside chords (D, Fm), pull reveal, and mobile layout:');
     console.table(audioSummary);
   } finally {
     if (cdp && cdp.ws) cdp.ws.close();
