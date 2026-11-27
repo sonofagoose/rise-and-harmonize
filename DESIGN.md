@@ -2,6 +2,9 @@
 
 An alarm clock that teaches harmony by being music. First brainstorm, 2026-11-26.
 
+Part two is `THE-DIAL.md`. Where it corrects this part, the correction is marked here, where it
+stands.
+
 **Status: every part of this is a proposal.** Nothing here has been built, heard or tested. A claim
 that comes from a paper names the paper. A number that is a guess says so. The builder decides what
 this is; this document is material for that.
@@ -143,6 +146,10 @@ So six o'clock is a tritone and four o'clock is a major third. Touch the face to
 bet: after some months a clock reads as an interval, and an interval reads as a clock.
 
 ## Sunrise in six notes
+
+**Corrected by part two, "The day: modes" (a candidate, to be heard).** There the brightening runs
+through the whole day and not only before the alarm, and the last step into major is made by the
+person, in resolving the alarm. What follows is how part one had it.
 
 The seven modes on one tonic can be put in order from darkest to brightest, and each step along that
 order raises exactly one note by a semitone:

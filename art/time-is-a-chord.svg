@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1730" width="900" height="1730">
+<rect width="900" height="1730" fill="#1f1f1f"/>
+<text x="450.0" y="62" text-anchor="middle" font-size="42" font-weight="600" fill="#f2f2f2" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">The time is a chord</text>
+<text x="450.0" y="100" text-anchor="middle" font-size="22" fill="#a8a8a8" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">home, the hour hand and the minute hand</text>
+<path d="M377.9,199.1 A290,290 0 0 1 522.1,199.1 L493.5,310.5 A175,175 0 0 0 406.5,310.5 Z" fill="#FF9A62"/>
+<text x="450.0" y="253.5" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">C</text>
+<text x="450.0" y="286.5" text-anchor="middle" font-size="16" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">home</text>
+<text x="450.0" y="168.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">12</text>
+<path d="M528.0,200.7 A290,290 0 0 1 652.9,272.8 L572.4,355.0 A175,175 0 0 0 497.1,311.4 Z" fill="#FFD257"/>
+<text x="566.2" y="292.6" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">G</text>
+<text x="610.0" y="210.9" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">1</text>
+<path d="M657.2,277.1 A290,290 0 0 1 729.3,402.0 L618.6,432.9 A175,175 0 0 0 575.0,357.6 Z" fill="#FFE08A"/>
+<text x="651.4" y="377.8" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">D</text>
+<text x="727.1" y="328.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">2</text>
+<path d="M730.9,407.9 A290,290 0 0 1 730.9,552.1 L619.5,523.5 A175,175 0 0 0 619.5,436.5 Z" fill="#FFE9AE"/>
+<text x="682.5" y="494.0" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">A</text>
+<text x="770.0" y="488.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">3</text>
+<path d="M729.3,558.0 A290,290 0 0 1 657.2,682.9 L575.0,602.4 A175,175 0 0 0 618.6,527.1 Z" fill="#FFF0C9"/>
+<text x="651.4" y="610.2" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">E</text>
+<text x="727.1" y="648.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">4</text>
+<path d="M652.9,687.2 A290,290 0 0 1 528.0,759.3 L497.1,648.6 A175,175 0 0 0 572.4,605.0 Z" fill="#FFF6E0"/>
+<text x="566.2" y="695.4" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">B</text>
+<text x="610.0" y="765.1" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">5</text>
+<path d="M522.1,760.9 A290,290 0 0 1 377.9,760.9 L406.5,649.5 A175,175 0 0 0 493.5,649.5 Z" fill="#343434"/>
+<text x="450.0" y="726.5" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">F♯</text>
+<text x="450.0" y="808.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">6</text>
+<path d="M372.0,759.3 A290,290 0 0 1 247.1,687.2 L327.6,605.0 A175,175 0 0 0 402.9,648.6 Z" fill="#343434"/>
+<text x="333.8" y="695.4" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">D♭</text>
+<text x="290.0" y="765.1" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">7</text>
+<path d="M242.8,682.9 A290,290 0 0 1 170.7,558.0 L281.4,527.1 A175,175 0 0 0 325.0,602.4 Z" fill="#343434"/>
+<text x="248.6" y="610.3" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">A♭</text>
+<text x="172.9" y="648.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">8</text>
+<path d="M169.1,552.1 A290,290 0 0 1 169.1,407.9 L280.5,436.5 A175,175 0 0 0 280.5,523.5 Z" fill="#343434"/>
+<text x="217.5" y="494.0" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">E♭</text>
+<text x="130.0" y="488.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">9</text>
+<path d="M170.7,402.0 A290,290 0 0 1 242.8,277.1 L325.0,357.6 A175,175 0 0 0 281.4,432.9 Z" fill="#343434"/>
+<text x="248.6" y="377.8" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">B♭</text>
+<text x="172.9" y="328.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">10</text>
+<path d="M247.1,272.8 A290,290 0 0 1 372.0,200.7 L402.9,311.4 A175,175 0 0 0 327.6,355.0 Z" fill="#FF7F86"/>
+<text x="333.7" y="292.6" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">F</text>
+<text x="290.0" y="210.9" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">11</text>
+<line x1="528.7" y1="186.4" x2="371.3" y2="773.6" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="5 9"/>
+<polygon points="450.0,315.0 532.5,337.1 592.9,562.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="450" y1="480" x2="547.0" y2="536.0" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+<line x1="450" y1="480" x2="525.0" y2="350.1" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+<circle cx="450" cy="480" r="10" fill="#ffffff"/>
+<circle cx="450.0" cy="315.0" r="7.5" fill="#FF9A62" stroke="#1f1f1f" stroke-width="2"/>
+<circle cx="532.5" cy="337.1" r="7.5" fill="#ffffff" stroke="#1f1f1f" stroke-width="2"/>
+<circle cx="592.9" cy="562.5" r="7.5" fill="#ffffff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="450.0" y="862" text-anchor="middle" font-size="34" font-weight="600" fill="#f2f2f2" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">4:05 is C major</text>
+<text x="450.0" y="900" text-anchor="middle" font-size="21" fill="#a8a8a8" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">C, E and G. The seven lit places are the key of C major.</text>
+<path d="M377.9,1001.1 A290,290 0 0 1 522.1,1001.1 L493.5,1112.5 A175,175 0 0 0 406.5,1112.5 Z" fill="#FF9A62"/>
+<text x="450.0" y="1055.5" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">C</text>
+<text x="450.0" y="1088.5" text-anchor="middle" font-size="16" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">home</text>
+<text x="450.0" y="970.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">12</text>
+<path d="M528.0,1002.7 A290,290 0 0 1 652.9,1074.8 L572.4,1157.0 A175,175 0 0 0 497.1,1113.4 Z" fill="#FFD257"/>
+<text x="566.2" y="1094.6" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">G</text>
+<text x="610.0" y="1012.9" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">1</text>
+<path d="M657.2,1079.1 A290,290 0 0 1 729.3,1204.0 L618.6,1234.9 A175,175 0 0 0 575.0,1159.6 Z" fill="#FFE08A"/>
+<text x="651.4" y="1179.8" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">D</text>
+<text x="727.1" y="1130.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">2</text>
+<path d="M730.9,1209.9 A290,290 0 0 1 730.9,1354.1 L619.5,1325.5 A175,175 0 0 0 619.5,1238.5 Z" fill="#343434"/>
+<text x="682.5" y="1296.0" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">A</text>
+<text x="770.0" y="1290.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">3</text>
+<path d="M729.3,1360.0 A290,290 0 0 1 657.2,1484.9 L575.0,1404.4 A175,175 0 0 0 618.6,1329.1 Z" fill="#343434"/>
+<text x="651.4" y="1412.2" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">E</text>
+<text x="727.1" y="1450.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">4</text>
+<path d="M652.9,1489.2 A290,290 0 0 1 528.0,1561.3 L497.1,1450.6 A175,175 0 0 0 572.4,1407.0 Z" fill="#343434"/>
+<text x="566.2" y="1497.4" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">B</text>
+<text x="610.0" y="1567.1" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">5</text>
+<path d="M522.1,1562.9 A290,290 0 0 1 377.9,1562.9 L406.5,1451.5 A175,175 0 0 0 493.5,1451.5 Z" fill="#343434"/>
+<text x="450.0" y="1528.5" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">F♯</text>
+<text x="450.0" y="1610.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">6</text>
+<path d="M372.0,1561.3 A290,290 0 0 1 247.1,1489.2 L327.6,1407.0 A175,175 0 0 0 402.9,1450.6 Z" fill="#343434"/>
+<text x="333.8" y="1497.4" text-anchor="middle" font-size="40" font-weight="600" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">D♭</text>
+<text x="290.0" y="1567.1" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">7</text>
+<path d="M242.8,1484.9 A290,290 0 0 1 170.7,1360.0 L281.4,1329.1 A175,175 0 0 0 325.0,1404.4 Z" fill="#FFCBD5"/>
+<text x="248.6" y="1412.2" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">A♭</text>
+<text x="172.9" y="1450.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">8</text>
+<path d="M169.1,1354.1 A290,290 0 0 1 169.1,1209.9 L280.5,1238.5 A175,175 0 0 0 280.5,1325.5 Z" fill="#FFB3C0"/>
+<text x="217.5" y="1296.0" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">E♭</text>
+<text x="130.0" y="1290.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">9</text>
+<path d="M170.7,1204.0 A290,290 0 0 1 242.8,1079.1 L325.0,1159.6 A175,175 0 0 0 281.4,1234.9 Z" fill="#FF9AA8"/>
+<text x="248.6" y="1179.8" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">B♭</text>
+<text x="172.9" y="1130.0" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">10</text>
+<path d="M247.1,1074.8 A290,290 0 0 1 372.0,1002.7 L402.9,1113.4 A175,175 0 0 0 327.6,1157.0 Z" fill="#FF7F86"/>
+<text x="333.7" y="1094.6" text-anchor="middle" font-size="40" font-weight="600" fill="#3a2a20" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">F</text>
+<text x="290.0" y="1012.9" text-anchor="middle" font-size="22" fill="#8c8c8c" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">11</text>
+<line x1="528.7" y1="988.4" x2="371.3" y2="1575.6" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="5 9"/>
+<polygon points="450.0,1117.0 532.5,1139.1 285.0,1282.0" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="450" y1="1282" x2="338.0" y2="1282.0" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+<line x1="450" y1="1282" x2="525.0" y2="1152.1" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+<circle cx="450" cy="1282" r="10" fill="#ffffff"/>
+<circle cx="450.0" cy="1117.0" r="7.5" fill="#FF9A62" stroke="#1f1f1f" stroke-width="2"/>
+<circle cx="532.5" cy="1139.1" r="7.5" fill="#ffffff" stroke="#1f1f1f" stroke-width="2"/>
+<circle cx="285.0" cy="1282.0" r="7.5" fill="#ffffff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="450.0" y="1664" text-anchor="middle" font-size="34" font-weight="600" fill="#f2f2f2" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">9:05 is C minor</text>
+<text x="450.0" y="1702" text-anchor="middle" font-size="21" fill="#a8a8a8" font-family="'DejaVu Sans', 'Noto Sans', Arial, sans-serif">The same shape in the dashed mirror. The lit fan mirrors too.</text>
+</svg>
