@@ -50,6 +50,10 @@ function launchChrome(userDataDir) {
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-extensions',
+        // Without these, Chrome downloads components (Widevine and others) into the profile
+        // while it shuts down, and the profile cannot be deleted.
+        '--disable-component-update',
+        '--disable-background-networking',
         '--window-size=1280,800',
         'about:blank',
       ],
@@ -373,9 +377,20 @@ async function run() {
     console.table(audioSummary);
   } finally {
     if (cdp && cdp.ws) cdp.ws.close();
-    if (chrome) chrome.kill('SIGTERM');
+    if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
+      // Chrome writes to its profile while it shuts down, so wait for it to exit (at most
+      // five seconds) before deleting the profile. Deleting it first failed with ENOTEMPTY.
+      const exited = new Promise((resolve) => chrome.once('exit', resolve));
+      chrome.kill('SIGTERM');
+      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+    }
     server.close();
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (err) {
+      // The verification's result stands; only a temporary folder is left behind.
+      console.warn(`Could not delete Chrome's temporary profile ${userDataDir}: ${err.code}`);
+    }
   }
 }
 
