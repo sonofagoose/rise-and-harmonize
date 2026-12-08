@@ -97,10 +97,13 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
   `--autoplay-policy=no-user-gesture-required` so the page may start audio without a touch.
 - The sonido sketch fetches sonido from GitHub at a pinned commit. It masters to −11 LUFS, the
   builder's level; a second argument masters to another (`-- OUT_DIR -16`). Two runs on one machine
-  gave the same recordings, bit for bit (2026-12-08); across machines that is not checked, and the
-  sketch's page has the sums to compare. That page, `sketches/sonido-alarm/README.md`, also says how
-  to build against a sonido checkout on disk: from `sketches/sonido-alarm/`, with a
-  `.cargo/config.toml` that git ignores, and never committing the `Cargo.lock` it rewrites.
+  gave the same recordings, bit for bit (2026-12-08). On a second machine, the builder's (Linux,
+  x86-64, rustc 1.99.0), all four recordings at −11 and −16 matched the sums on the sketch's page
+  bit for bit, and ffmpeg 9.0.2 read the same loudness and true peak (2026-12-08). The sketch's
+  page, `sketches/sonido-alarm/README.md`, also says how to build against a sonido checkout on disk:
+  from `sketches/sonido-alarm/`, with a `.cargo/config.toml` that git ignores, and never committing
+  the `Cargo.lock` it rewrites. Built that way with `--features engines`, a third argument plays the
+  chords with one of sonido's newer factory patches (`-- OUT_DIR -11 iron-bell`).
 - `wrapmd.py` expects each paragraph and each list item on one long line. Tables, headings, images
   and code pass through. It is copied from gameguy, `spec/tools/wrapmd.py`.
 - `shot.js` needs Node with Playwright and a Chromium it can launch.
@@ -120,7 +123,8 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
   builder's word.
 - **Handy** (`sonofagoose/sonido-r36s`): the builder's pocket synth on sonido for the R36S handheld.
   It uses newer sonido synth engines (`MultiSynth`, twelve factory patches, an arpeggiator) that
-  were on no branch of sonido on GitHub on 2026-12-08.
+  were on no branch of sonido on GitHub on 2026-12-08. They are in the sonido checkout on the
+  builder's own machine, not yet pushed (checked 2026-12-08).
 - **noodles**: the builder's phone-first music sketchpad, Vite and Tone.js. Part one proposes
   carrying over its four rules, and asks whether a morning's phrase should open in it (call 5).
 - The builder's phone, from the screenshot, is an Android phone (inferred). A real alarm needs a

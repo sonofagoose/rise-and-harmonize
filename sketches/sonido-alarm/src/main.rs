@@ -3,6 +3,13 @@
 //!
 //!   cargo run --release --manifest-path sketches/sonido-alarm/Cargo.toml -- OUT_DIR [MASTER_LUFS]
 //!
+//! or, built with the `engines` feature against a sonido that has the newer engines (README.md),
+//!
+//!   cargo run --release --features engines -- OUT_DIR MASTER_LUFS VOICE
+//!
+//! where VOICE is one of sonido's factory patches, such as "iron-bell", and the file names end in
+//! it ("ring-and-resolve-iron-bell.wav").
+//!
 //! writes two files to OUT_DIR, mastered to MASTER_LUFS integrated (default -11, the builder's
 //! studio level) by sonido's limiter, with the true peak held at -2 dBTP or below:
 //!   ring-and-resolve.wav     the ladder of pull on G (triad, seventh, flat ninth, then quicker and
@@ -40,6 +47,30 @@ fn hz(midi: f32) -> f32 {
 enum Timbre {
     Vibraphone,
     ChordBell, // root = the note given; third major
+}
+
+/// What plays the chords. The chord bell at home is always sonido's `chord_bell`.
+#[derive(Clone, Copy)]
+enum Sound {
+    /// The sketch's own vibraphone: sonido's modal bars, the higher bars ringing shorter.
+    Vibraphone,
+    /// One of sonido's newer factory patches, played by `MultiSynth`. Each strike holds its notes
+    /// until the next strike, or for 1.6 s if it is the last, then lets them go.
+    #[cfg(feature = "engines")]
+    Patch(sonido_synth::SynthPatch),
+}
+
+/// A strike played by a factory patch: its own `MultiSynth`, so that a strike rings on, under its
+/// own gain, while the next one sounds, as the sketch's vibraphone bars do.
+#[cfg(feature = "engines")]
+struct Held {
+    synth: Box<sonido_synth::MultiSynth<8>>,
+    notes: Vec<u8>,
+    gain: f32,
+    damp_from: Option<usize>,
+    started: usize,
+    release_at: usize,
+    released: bool,
 }
 
 struct Voice {
@@ -98,10 +129,14 @@ fn make_voice(
 
 /// Render strikes dry, in stereo. A new chord damps the previous one over 150 ms (a damper pedal);
 /// a repeated strike of the same chord lets it ring.
-fn render(strikes: &[Strike], gains: &[f32], total_s: f32) -> (Vec<f32>, Vec<f32>) {
+fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec<f32>, Vec<f32>) {
+    #[cfg(not(feature = "engines"))]
+    let _ = sound; // only the sketch's own vibraphone without the engines
     let n = (total_s * FS) as usize;
     let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
     let mut voices: Vec<Voice> = Vec::new();
+    #[cfg(feature = "engines")]
+    let mut held: Vec<Held> = Vec::new();
     let mut next = 0usize;
     let mut last_label = "";
     let damp_len = (0.15 * FS) as usize;
@@ -114,9 +149,22 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32) -> (Vec<f32>, Vec<f32
                         v.damp_from = Some(i);
                     }
                 }
+                #[cfg(feature = "engines")]
+                for h in held.iter_mut() {
+                    if h.damp_from.is_none() {
+                        h.damp_from = Some(i);
+                    }
+                }
             }
             let count = s.notes.len() as f32;
+            #[cfg(feature = "engines")]
+            let mut patch_notes: Vec<u8> = Vec::new();
             for (k, &(midi, timbre)) in s.notes.iter().enumerate() {
+                #[cfg(feature = "engines")]
+                if let (Sound::Patch(_), Timbre::Vibraphone) = (sound, timbre) {
+                    patch_notes.push(midi as u8);
+                    continue;
+                }
                 let pan = if count > 1.0 {
                     -0.5 + k as f32 / (count - 1.0)
                 } else {
@@ -130,6 +178,29 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32) -> (Vec<f32>, Vec<f32
                     pan * 0.6,
                     i,
                 ));
+            }
+            #[cfg(feature = "engines")]
+            if let Sound::Patch(patch) = sound
+                && !patch_notes.is_empty()
+            {
+                let mut synth = Box::new(sonido_synth::MultiSynth::<8>::new(FS));
+                synth.load_patch(patch);
+                let velocity = (s.velocity * 127.0).round() as u8;
+                for &note in &patch_notes {
+                    synth.note_on(note, velocity);
+                }
+                let release_at = strikes
+                    .get(next + 1)
+                    .map_or(i + (1.6 * FS) as usize, |t| (t.at_s * FS) as usize);
+                held.push(Held {
+                    synth,
+                    notes: patch_notes,
+                    gain: gains[next],
+                    damp_from: None,
+                    started: i,
+                    release_at,
+                    released: false,
+                });
             }
             last_label = s.label;
             next += 1;
@@ -146,9 +217,33 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32) -> (Vec<f32>, Vec<f32
             sl += x * theta.cos();
             sr += x * theta.sin();
         }
+        #[cfg(feature = "engines")]
+        for h in held.iter_mut() {
+            if !h.released && i >= h.release_at {
+                for &note in &h.notes {
+                    h.synth.note_off(note);
+                }
+                h.released = true;
+            }
+            let mut g = h.gain;
+            if let Some(d) = h.damp_from {
+                g *= (1.0 - (i - d) as f32 / damp_len as f32).max(0.0);
+            }
+            let (a, b) = h.synth.process_stereo();
+            sl += a * g;
+            sr += b * g;
+        }
         voices.retain(|v| match v.damp_from {
             Some(d) => i < d + damp_len,
             None => i < v.started + (14.0 * FS) as usize,
+        });
+        #[cfg(feature = "engines")]
+        held.retain(|h| match h.damp_from {
+            Some(d) => i < d + damp_len,
+            None => {
+                i < h.started + (14.0 * FS) as usize
+                    && !(h.released && h.synth.active_voice_count() == 0)
+            }
         });
         l[i] = sl;
         r[i] = sr;
@@ -249,13 +344,18 @@ fn window_of(strikes: &[Strike], windows: &[(&str, f32, f32)]) -> Vec<Option<usi
 /// Level the windows: every strike in a window takes the window's gain, set so that the window,
 /// dry, measures TARGET_LUFS. Each rung of the ladder is levelled whole, strikes and ringing
 /// together; levelling each chord struck alone leaves the quicker rung louder than the rest.
-fn calibrate(strikes: &[Strike], windows: &[(&str, f32, f32)], total_s: f32) -> Vec<f32> {
+fn calibrate(
+    strikes: &[Strike],
+    windows: &[(&str, f32, f32)],
+    total_s: f32,
+    sound: Sound,
+) -> Vec<f32> {
     let window_of = window_of(strikes, windows);
     let mut gains = vec![1.0f32; strikes.len()];
     // A window's level follows its gain dB for dB; only the tail of the chord before it, damped
     // over 150 ms, couples one window to the next. So this settles in a few rounds.
     for _ in 0..10 {
-        let (l, r) = render(strikes, &gains, total_s);
+        let (l, r) = render(strikes, &gains, total_s, sound);
         let errors: Vec<f32> = windows
             .iter()
             .map(|&(_, a, b)| TARGET_LUFS - window_lufs(&l, &r, a, b))
@@ -438,15 +538,16 @@ fn piece(
     total_s: f32,
     windows: &[(&str, f32, f32)],
     target: f32,
-) {
+    sound: Sound,
+) -> bool {
     // Level the windows dry, then again as heard: the room and the limiter move them apart, the
     // limiter more the harder it works, so each round corrects every window's gain by how far it
     // lands from the windows' mean after the room and the master.
-    let mut gains = calibrate(&strikes, windows, total_s);
+    let mut gains = calibrate(&strikes, windows, total_s, sound);
     let window_of = window_of(&strikes, windows);
     let mut round = 1;
-    let (l, r, m, dry, heard) = loop {
-        let (mut l, mut r) = render(&strikes, &gains, total_s);
+    let (l, r, m, dry, heard, level) = loop {
+        let (mut l, mut r) = render(&strikes, &gains, total_s, sound);
         let dry: Vec<f32> = windows
             .iter()
             .map(|&(_, a, b)| window_lufs(&l, &r, a, b))
@@ -458,8 +559,9 @@ fn piece(
             .map(|&(_, a, b)| window_lufs(&l, &r, a, b))
             .collect();
         let mean = heard.iter().sum::<f32>() / heard.len() as f32;
-        if heard.iter().all(|h| (h - mean).abs() < 0.1) || round == 30 {
-            break (l, r, m, dry, heard);
+        let level = heard.iter().all(|h| (h - mean).abs() < 0.1);
+        if level || round == 30 {
+            break (l, r, m, dry, heard, level);
         }
         for (g, w) in gains.iter_mut().zip(&window_of) {
             if let Some(w) = *w {
@@ -494,6 +596,57 @@ fn piece(
     for (((w, _, _), d), h) in windows.iter().zip(dry).zip(heard) {
         println!("    {w:<40} {d:>10.1} {h:>10.1}");
     }
+    let on_target = (m.lufs - target).abs() < 0.1;
+    if !(level && on_target) {
+        println!(
+            "    NOT LEVEL: after {round} rounds the windows are {spread:.2} dB apart and the whole \
+             measures {:.1} LUFS, not {target:.1}. The limiter is working so hard that a window's \
+             level no longer follows its gain. This recording does not hold the ladder's \
+             loudness; a lower MASTER_LUFS may.",
+            m.lufs
+        );
+    }
+    level && on_target
+}
+
+/// The voice named by the third argument: none for the sketch's own vibraphone, or a factory
+/// patch's name in any case, with spaces, hyphens or underscores ("iron-bell"). Returns the voice,
+/// the suffix for the file names, and the name for the printout.
+fn choose(name: Option<&str>) -> (Sound, String, String) {
+    let Some(name) = name else {
+        return (Sound::Vibraphone, String::new(), "vibraphone".into());
+    };
+    #[cfg(feature = "engines")]
+    {
+        use sonido_synth::FACTORY_PATCHES;
+        let key = |s: &str| s.to_lowercase().replace(['-', '_'], " ");
+        if let Some(p) = FACTORY_PATCHES.iter().find(|p| key(p.name) == key(name)) {
+            println!(
+                "voice: {}, sonido's {} factory patch; the chord bell at home as always",
+                p.name,
+                p.engine.label()
+            );
+            return (
+                Sound::Patch(*p),
+                format!("-{}", key(p.name).replace(' ', "-")),
+                key(p.name),
+            );
+        }
+        let names: Vec<&str> = FACTORY_PATCHES.iter().map(|p| p.name).collect();
+        eprintln!(
+            "No factory patch is called {name:?}. There are: {}.",
+            names.join(", ")
+        );
+        std::process::exit(2);
+    }
+    #[cfg(not(feature = "engines"))]
+    {
+        eprintln!(
+            "A VOICE ({name:?}) needs the engines feature and a sonido that has them: see \
+             \"Trying sonido's newer voices\" in README.md."
+        );
+        std::process::exit(2);
+    }
 }
 
 fn v(midis: &[f32]) -> Vec<(f32, Timbre)> {
@@ -506,6 +659,7 @@ fn main() {
         .nth(2)
         .map(|s| s.parse().expect("MASTER_LUFS is a number, such as -11"))
         .unwrap_or(MASTER_LUFS);
+    let (sound, suffix, voice) = choose(std::env::args().nth(3).as_deref());
     // MIDI: G2 43, B3 59, D4 62, F4 65, Ab4 68, C3 48, C4 60, E4 64, G4 67, A2 45, D3 50, A3 57.
     let g = v(&[43.0, 59.0, 62.0]);
     let g7 = v(&[43.0, 59.0, 62.0, 65.0]);
@@ -544,8 +698,9 @@ fn main() {
         velocity: 0.75,
     });
     let home_at = t;
-    piece(
-        &format!("{out}/ring-and-resolve.wav"),
+    let home_label = format!("home: I, {voice} and chord bell");
+    let ladder_level = piece(
+        &format!("{out}/ring-and-resolve{suffix}.wav"),
         s,
         home_at + 6.5,
         &[
@@ -553,9 +708,10 @@ fn main() {
             ("rung 2: V7, the tritone B-F", 3.5, 6.7),
             ("rung 3: V7b9, two tritones", 6.7, 9.9),
             ("rung 4: quicker, flat ninth an octave up", 9.9, 13.1),
-            ("home: I, vibraphone and chord bell", home_at, home_at + 3.2),
+            (home_label.as_str(), home_at, home_at + 3.2),
         ],
         target,
+        sound,
     );
 
     let am = v(&[45.0, 60.0, 64.0]);
@@ -598,8 +754,8 @@ fn main() {
         label: "I",
         velocity: 0.75,
     });
-    piece(
-        &format!("{out}/snooze-and-walk-home.wav"),
+    let snooze_level = piece(
+        &format!("{out}/snooze-and-walk-home{suffix}.wav"),
         s,
         walk + 2.6 + 6.5,
         &[
@@ -610,5 +766,9 @@ fn main() {
             ("I, home", walk + 2.6, walk + 5.8),
         ],
         target,
+        sound,
     );
+    if !(ladder_level && snooze_level) {
+        std::process::exit(1);
+    }
 }

@@ -11,5 +11,11 @@ sonido-synth = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816
 sonido-registry = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816743169a502856a96e749b5d28e1ae2c6b" }
 sonido-analysis = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816743169a502856a96e749b5d28e1ae2c6b" }
 
+[features]
+# Play the chords with one of sonido's newer factory patches (MultiSynth) in place of the sketch's
+# own vibraphone. Those engines are not on GitHub yet, so this builds only against a sonido checkout
+# on disk that has them: see "Trying sonido's newer voices" in README.md.
+engines = []
+
 [profile.release]
 opt-level = 3

@@ -107,11 +107,18 @@ part of it.
     - What it needs: sonido's newer synth engines, which Handy uses (`MultiSynth`, twelve factory
       patches, an arpeggiator), are not on any branch of sonido on GitHub as of 2026-12-08. Work
       here can only build on what is pushed.
+    - Found on the builder's machine, 2026-12-08: the engines are in the sonido checkout there, all
+      of them, and not yet pushed. Built against them, the sketch plays the ladder with any of their
+      twelve factory patches (its page, "Trying sonido's newer voices"). Whether they go to GitHub
+      is the builder's call, in sonido's own repository; once they do, the sketch's pin moves to
+      them.
     - Found while mastering the sketch, 2026-12-08: at the pinned commit, sonido's loudness meter
       gates blocks that do not overlap, so on struck, ringing chords it read 0.3 dB low; its true
       peak reads only the sample peak; and its limiter's delay is not what the limiter reports. The
       sketch works around all three. Its page, `sketches/sonido-alarm/README.md`, has the
-      measurements and the likely fixes. The fixes belong in sonido, with the builder's word.
+      measurements and the likely fixes. The fixes belong in sonido, with the builder's word. The
+      sonido on the builder's machine still has all three (checked 2026-12-08): its newer work
+      leaves the meter and the limiter as they are.
     - License: sonido is AGPL-3.0-or-later, or a commercial license. Anything that ships with sonido
       inside is under the AGPL unless sonido's owner licenses it otherwise.
     - Until the builder says: the toy keeps its Web Audio synth, and sonido appears only in the
@@ -140,6 +147,11 @@ part of it.
     - Also proposed, and a bet until heard: a voice that reaches −11 without being squeezed is a
       denser one. A sustained sound under the strikes, or bars struck more often, has less between
       its peaks and its loudness than struck bars ringing out.
+    - Measured, not heard, 2026-12-08, with six of sonido's newer voices on the ladder at −11: the
+      limiter takes more than 3 dB off 8 to 10 % of the FM voices' sound (IRON BELL, DX GLASS EP),
+      whose held notes sustain, against 29 % of the sketch's vibraphone's and 42 % of KALIMBA's.
+      The sketch could not level the plucked SILK HARP at −11 with its true peak held under −2
+      dBTP; at −16 it could. The sketch's page, "Trying sonido's newer voices", has the tables.
     - Until the builder says: the sketch masters to −11 LUFS, his level, with the true peak at −2
       dBTP or below. It renders at any other level for comparison (`-- OUT_DIR -16`).
 
