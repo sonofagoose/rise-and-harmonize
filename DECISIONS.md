@@ -109,9 +109,10 @@ part of it.
       here can only build on what is pushed.
     - Found on the builder's machine, 2026-12-08: the engines are in the sonido checkout there, all
       of them, and not yet pushed. Built against them, the sketch plays the ladder with any of their
-      twelve factory patches (its page, "Trying sonido's newer voices"). Whether they go to GitHub
-      is the builder's call, in sonido's own repository; once they do, the sketch's pin moves to
-      them.
+      twelve factory patches (its page, "Trying sonido's newer voices").
+    - Whether they go to GitHub, answered 2026-12-08: "I want all of sonido's work to be solid and
+      on main and prune any branches." Another session of the builder's does that work in sonido.
+      Once sonido's `main` on GitHub has the engines, the sketch's pin moves to it.
     - Found while mastering the sketch, 2026-12-08: at the pinned commit, sonido's loudness meter
       gates blocks that do not overlap, so on struck, ringing chords it read 0.3 dB low; its true
       peak reads only the sample peak; and its limiter's delay is not what the limiter reports. The

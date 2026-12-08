@@ -54,6 +54,13 @@ Sent after the sketch in `sketches/sonido-alarm/` was written. One message, in t
 > please ensure everything is synced to remote and a prompt for a local session to pull and continue
 > development with sonido's current state in mind
 
+## 2026-12-08: sonido, solid and on main
+
+Sent after a session on the builder's machine reported what the sonido checkout there holds.
+
+> I want all of sonido's work to be solid and on main and prune any branches. what should I tell my
+> other session that's utilizing sonido?
+
 ## The screenshot, described
 
 The picture itself is not in the repository. The repository is public, and the picture shows another
