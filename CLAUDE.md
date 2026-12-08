@@ -6,6 +6,8 @@ wheel), and a sketch of the alarm's sound in sonido. The alarm itself is not bui
 
 ## Read in this order
 
+If `HANDOFF.md` is at the root, read it first: it is for a session on the builder's own machine.
+
 1. `README.md`: the whole design on one page, and what is built.
 2. `material/the-builders-words.md`: what the builder said, word for word.
 3. `DESIGN.md` (part one, the alarm), then `THE-DIAL.md` (part two, the clock face). A later part
@@ -66,7 +68,8 @@ Working rules:
 
 Needs the builder's word first: changing the repository's visibility; putting the builder's
 screenshot into the repository; treating any open call as answered; publishing the toy anywhere
-(GitHub Pages included).
+(GitHub Pages included); changing sonido, or anything in a sonido checkout on his machine, where
+other sessions work.
 
 ## Working
 
@@ -89,11 +92,15 @@ python3 tools/dial.py art/time-is-a-chord.svg         # redraw the picture
 node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render it at double size
 ```
 
-- `verify-browser.mjs` launches `google-chrome`. It measures the sound through the page's own
-  analyser, so it needs no sound card, and it passes `--autoplay-policy=no-user-gesture-required` so
-  the page may start audio without a touch.
-- The sonido sketch fetches sonido from GitHub at a pinned commit. Two runs on one machine gave the
-  same recordings, bit for bit (2026-12-08); across machines that is not checked.
+- `verify-browser.mjs` launches `google-chrome`, or the Chrome or Chromium named in `CHROME`. It
+  measures the sound through the page's own analyser, so it needs no sound card, and it passes
+  `--autoplay-policy=no-user-gesture-required` so the page may start audio without a touch.
+- The sonido sketch fetches sonido from GitHub at a pinned commit. It masters to −11 LUFS, the
+  builder's level; a second argument masters to another (`-- OUT_DIR -16`). Two runs on one machine
+  gave the same recordings, bit for bit (2026-12-08); across machines that is not checked, and the
+  sketch's page has the sums to compare. That page, `sketches/sonido-alarm/README.md`, also says how
+  to build against a sonido checkout on disk: from `sketches/sonido-alarm/`, with a
+  `.cargo/config.toml` that git ignores, and never committing the `Cargo.lock` it rewrites.
 - `wrapmd.py` expects each paragraph and each list item on one long line. Tables, headings, images
   and code pass through. It is copied from gameguy, `spec/tools/wrapmd.py`.
 - `shot.js` needs Node with Playwright and a Chromium it can launch.
@@ -107,6 +114,10 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
   voices (vibraphone, celesta, kalimba, glockenspiel, marimba) and `chord_bell`, a bell whose
   partials are a chord's tones. Its analysis crate measures loudness (LUFS) and true peak. Whether
   it becomes this project's engine is call 13.
+- At the pinned commit, sonido's loudness meter gates blocks that do not overlap, its true peak
+  reads the sample peak, and its limiter's delay is not what it reports. The sketch works around all
+  three, and its page says how and what the likely fixes are. Fix them in sonido only with the
+  builder's word.
 - **Handy** (`sonofagoose/sonido-r36s`): the builder's pocket synth on sonido for the R36S handheld.
   It uses newer sonido synth engines (`MultiSynth`, twelve factory patches, an arpeggiator) that
   were on no branch of sonido on GitHub on 2026-12-08.

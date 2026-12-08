@@ -43,8 +43,11 @@ Chrome, plays chords and measures the sound; it passed five runs in a row.
 
 **A sketch of the alarm in sonido** (`sketches/sonido-alarm/`). The builder's Rust DSP framework,
 sonido, renders the alarm's core gesture to two short recordings: the ladder of pull on the dominant
-and the landing on home, and a snooze with its walk home. Every chord in it is held to one loudness
-by sonido's own meter. Nobody has heard it yet. See call 13 in `DECISIONS.md`.
+and the landing on home, and a snooze with its walk home. Each rung of the ladder is levelled to one
+loudness as heard, by sonido's own meter, and both recordings are mastered to −11 LUFS, the
+builder's level, with the true peak at −2.5 dBTP; ffmpeg's meter agrees. Nobody has said how they
+sound yet. The sketch's page, `sketches/sonido-alarm/README.md`, has the measurements, and three
+gaps in sonido that the sketch works around. See calls 13 and 14 in `DECISIONS.md`.
 
 ## The design on one page
 
@@ -127,24 +130,28 @@ Each cycle of the clock teaches one thing, and arrives at its own speed:
 | `THE-DIAL.md`                     | Part two: the clock face, and how much theory it carries.              |
 | `index.html`, `styles.css`, `js/` | Piece 1, the chord wheel.                                              |
 | `tests/`                          | The theory tests, and the check that drives the page in Chrome.        |
-| `sketches/sonido-alarm/`          | The alarm's core gesture rendered with sonido.                         |
+| `sketches/sonido-alarm/`          | The alarm's core gesture rendered with sonido, and what was measured.  |
 | `art/`                            | The drawing of the time as a chord.                                    |
 | `tools/`                          | Wrapping a document, and redrawing the picture.                        |
 | `CLAUDE.md`                       | How to work in this repository.                                        |
+| `HANDOFF.md`                      | How a session on the builder's machine picks this up. Temporary.       |
 
 Read the builder's words first, then part one, then part two. A later part corrects an earlier one,
 and each correction is marked where it stands.
 
 ## What is decided
 
-Little. The builder has given the direction and no more. Thirteen calls are open and none has been
-answered in the builder's words, though Piece 1 answered some in practice. All of it is in
-`DECISIONS.md`.
+Little. The builder has given the direction and no more. Fourteen calls are open. None has been
+answered in full in the builder's words, though Piece 1 answered some in practice, and the builder
+gave the sketch its loudness (call 14). All of it is in `DECISIONS.md`.
 
 ## The next step
 
-Recommended, and not yet agreed: make the toy answer the question it was for. Does resolving the
-hanging chord feel good enough to want it tomorrow morning?
+First, a session on the builder's machine picks this up where sonido's newest work is, and asks the
+builder the calls that wait on him, 12 to 14 first. `HANDOFF.md` says how.
+
+Then, recommended and not yet agreed: make the toy answer the question it was for. Does resolving
+the hanging chord feel good enough to want it tomorrow morning?
 
 On top of Piece 1, that means a phrase that stops on the dominant and climbs the ladder of pull, a
 touch on home to resolve it, snooze as the deceptive cadence with its walk home, and "ring in N

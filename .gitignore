@@ -1,2 +1,5 @@
 # Rust build output (the sonido sketch)
 target/
+
+# A local [patch] that points the sketch at a sonido checkout on disk. Never committed.
+.cargo/

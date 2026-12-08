@@ -45,6 +45,15 @@ session is not in this repository.
 
 > btw I was thinking about utilizing my repo "sonido"
 
+## 2026-12-08: how loud, and a handoff
+
+Sent after the sketch in `sketches/sonido-alarm/` was written. One message, in two paragraphs.
+
+> Not sure about standards but when i engineered in a studio i would master tracks at -11  LUFS.
+>
+> please ensure everything is synced to remote and a prompt for a local session to pull and continue
+> development with sonido's current state in mind
+
 ## The screenshot, described
 
 The picture itself is not in the repository. The repository is public, and the picture shows another

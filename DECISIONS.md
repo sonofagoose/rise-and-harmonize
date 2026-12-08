@@ -38,8 +38,9 @@ come from is not in this repository.
 ## Open: the calls
 
 Calls 1 to 7 are stated in full at the end of `DESIGN.md`, and calls 8 to 11 at the end of
-`THE-DIAL.md`. Calls 12 and 13 came up after the two parts were written, and are stated in full
-here. This is the ledger. None has been answered in the builder's words.
+`THE-DIAL.md`. Calls 12 to 14 came up after the two parts were written, and are stated in full here.
+This is the ledger. None has been answered in full in the builder's words; call 14 has his words for
+part of it.
 
 1. **The first build.** A web toy for feel, or straight to a native alarm?
    - Answered in practice: the web toy came first (Piece 1). The native alarm is still ahead.
@@ -106,10 +107,41 @@ here. This is the ledger. None has been answered in the builder's words.
     - What it needs: sonido's newer synth engines, which Handy uses (`MultiSynth`, twelve factory
       patches, an arpeggiator), are not on any branch of sonido on GitHub as of 2026-12-08. Work
       here can only build on what is pushed.
+    - Found while mastering the sketch, 2026-12-08: at the pinned commit, sonido's loudness meter
+      gates blocks that do not overlap, so on struck, ringing chords it read 0.3 dB low; its true
+      peak reads only the sample peak; and its limiter's delay is not what the limiter reports. The
+      sketch works around all three. Its page, `sketches/sonido-alarm/README.md`, has the
+      measurements and the likely fixes. The fixes belong in sonido, with the builder's word.
     - License: sonido is AGPL-3.0-or-later, or a commercial license. Anything that ships with sonido
       inside is under the AGPL unless sonido's owner licenses it otherwise.
     - Until the builder says: the toy keeps its Web Audio synth, and sonido appears only in the
       sketch.
+14. **How loud.** Raised by the builder on 2026-12-08: "Not sure about standards but when i
+    engineered in a studio i would master tracks at -11  LUFS."
+    - Done on those words: the sketch masters both its recordings to −11 LUFS integrated, with the
+      true peak at −2.5 dBTP. ffmpeg's meter reads the same.
+    - The standards, since he asked: Spotify plays music at −14 LUFS, or at −11 or −19 if the
+      listener picks Loud or Quiet. It recommends mastering to −14, and asks a master louder than
+      that to keep its true peak below −2 dB (its loudness normalization page, read 2026-12-08). So
+      −11 is the level of Spotify's Loud setting.
+    - The cost, measured: with the whole at −11 LUFS and no peak above −2.5 dBTP, no peak can stand
+      more than 8.5 dB above the loudness of the whole. Unlimited, the loudest strike of these
+      chords stands about 16 dB above the loudness of the whole, so about 8 dB has to come off the
+      strikes. The limiter takes up to 16.4 dB off the loudest strike, and more than 3 dB off 29 %
+      of the sound. It works so hard that the rungs' levels hardly follow their gains: to come out
+      level, the rungs and home had to go in 7.2 dB apart. At −16 the limiter takes off at most 2.9
+      dB, and they go in 1.1 dB apart. Whether the strikes keep their snap at −11 is for his ears;
+      he has a pair at one loudness that differs only in the limiting.
+    - Open: the alarm's own levels. On a phone, how loud the alarm is comes from the phone's alarm
+      volume and from the app's own gain, and the ladder ends in "only then volume", which needs
+      room above the rungs before it. Proposed: the master level is the top of the ladder, where it
+      ends if nobody touches it, and the rungs before it play at one lower level, to be set by ear
+      on the phone.
+    - Also proposed, and a bet until heard: a voice that reaches −11 without being squeezed is a
+      denser one. A sustained sound under the strikes, or bars struck more often, has less between
+      its peaks and its loudness than struck bars ringing out.
+    - Until the builder says: the sketch masters to −11 LUFS, his level, with the true peak at −2
+      dBTP or below. It renders at any other level for comparison (`-- OUT_DIR -16`).
 
 ## Proposed to set aside
 
@@ -131,9 +163,14 @@ until it is tried.
 - Resolving the hanging chord feels good enough to want again. This is the first question, and the
   rest waits on it.
 - Each rung of the ladder of pull (triad, seventh, flat ninth) is felt as more urgent than the last,
-  at the same loudness. The sonido sketch holds the loudness level: each rung measures −20.0 LUFS
-  dry, and the quicker, higher rung −20.3 LUFS (sonido's meter, 2026-12-08). Whether the urgency
-  rises is for ears.
+  at the same loudness. The sonido sketch holds the loudness level as heard: mastered to −11 LUFS,
+  the four rungs and home measure within 0.14 dB of one another (sonido's meter, with its blocks
+  overlapping as the standard asks), and between −10.7 and −10.8 LUFS by ffmpeg's (2026-12-08).
+  Whether the urgency rises is for ears.
+  - Corrected 2026-12-08: this line said that each rung measured −20.0 LUFS dry, and the quicker
+    rung −20.3. That was sonido's meter with its blocks end to end, and the sketch then levelled
+    each chord struck alone. Measured as the standard asks, levelling each chord alone leaves the
+    quicker rung 1.3 dB louder than the third. The sketch now levels each rung whole, as heard.
 - One idea for about a week of mornings is the right pace.
 - A month on one home pitch leaves a memory of that pitch.
 - After some weeks a person can tell the time by ear from the hour's note.

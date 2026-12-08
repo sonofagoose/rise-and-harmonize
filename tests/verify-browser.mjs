@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SHOT_DIR = process.env.SHOT_DIR || '';
+// The browser to drive: google-chrome on the PATH, or any Chrome or Chromium named in CHROME.
+const CHROME = process.env.CHROME || 'google-chrome';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -41,7 +43,7 @@ function startStaticServer() {
 function launchChrome(userDataDir) {
   return new Promise((resolve, reject) => {
     const chrome = spawn(
-      'google-chrome',
+      CHROME,
       [
         '--headless=new',
         '--remote-debugging-port=0',
@@ -55,6 +57,8 @@ function launchChrome(userDataDir) {
         '--disable-component-update',
         '--disable-background-networking',
         '--window-size=1280,800',
+        // Chrome refuses to run as root without this (in a container, for one).
+        ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
         'about:blank',
       ],
       { stdio: ['ignore', 'pipe', 'pipe'] }
