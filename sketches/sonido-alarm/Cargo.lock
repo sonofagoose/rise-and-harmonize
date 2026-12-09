@@ -124,7 +124,7 @@ dependencies = [
 [[package]]
 name = "sonido-analysis"
 version = "0.2.0"
-source = "git+https://github.com/ampactor-labs/sonido?rev=d4b5816743169a502856a96e749b5d28e1ae2c6b#d4b5816743169a502856a96e749b5d28e1ae2c6b"
+source = "git+https://github.com/ampactor-labs/sonido?rev=d02504e086db55d8dd9f8dcc1453e9338c70bc6b#d02504e086db55d8dd9f8dcc1453e9338c70bc6b"
 dependencies = [
  "rustfft",
  "sonido-core",
@@ -133,7 +133,7 @@ dependencies = [
 [[package]]
 name = "sonido-core"
 version = "0.2.0"
-source = "git+https://github.com/ampactor-labs/sonido?rev=d4b5816743169a502856a96e749b5d28e1ae2c6b#d4b5816743169a502856a96e749b5d28e1ae2c6b"
+source = "git+https://github.com/ampactor-labs/sonido?rev=d02504e086db55d8dd9f8dcc1453e9338c70bc6b#d02504e086db55d8dd9f8dcc1453e9338c70bc6b"
 dependencies = [
  "libm",
  "serde",
@@ -142,7 +142,7 @@ dependencies = [
 [[package]]
 name = "sonido-effects"
 version = "0.2.0"
-source = "git+https://github.com/ampactor-labs/sonido?rev=d4b5816743169a502856a96e749b5d28e1ae2c6b#d4b5816743169a502856a96e749b5d28e1ae2c6b"
+source = "git+https://github.com/ampactor-labs/sonido?rev=d02504e086db55d8dd9f8dcc1453e9338c70bc6b#d02504e086db55d8dd9f8dcc1453e9338c70bc6b"
 dependencies = [
  "libm",
  "sonido-core",
@@ -151,7 +151,7 @@ dependencies = [
 [[package]]
 name = "sonido-registry"
 version = "0.2.0"
-source = "git+https://github.com/ampactor-labs/sonido?rev=d4b5816743169a502856a96e749b5d28e1ae2c6b#d4b5816743169a502856a96e749b5d28e1ae2c6b"
+source = "git+https://github.com/ampactor-labs/sonido?rev=d02504e086db55d8dd9f8dcc1453e9338c70bc6b#d02504e086db55d8dd9f8dcc1453e9338c70bc6b"
 dependencies = [
  "sonido-core",
  "sonido-effects",
@@ -160,7 +160,7 @@ dependencies = [
 [[package]]
 name = "sonido-synth"
 version = "0.2.0"
-source = "git+https://github.com/ampactor-labs/sonido?rev=d4b5816743169a502856a96e749b5d28e1ae2c6b#d4b5816743169a502856a96e749b5d28e1ae2c6b"
+source = "git+https://github.com/ampactor-labs/sonido?rev=d02504e086db55d8dd9f8dcc1453e9338c70bc6b#d02504e086db55d8dd9f8dcc1453e9338c70bc6b"
 dependencies = [
  "libm",
  "sonido-core",

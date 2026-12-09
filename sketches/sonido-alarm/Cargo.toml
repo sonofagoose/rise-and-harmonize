@@ -5,17 +5,11 @@ edition = "2024"
 publish = false
 description = "The alarm's core gesture rendered with sonido: a sketch, not the product"
 
-# Pinned to the sonido commit this was written and checked against (main, 2026-11-26).
+# Pinned to the sonido commit this was checked against (main, 2026-12-08).
 [dependencies]
-sonido-synth = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816743169a502856a96e749b5d28e1ae2c6b" }
-sonido-registry = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816743169a502856a96e749b5d28e1ae2c6b" }
-sonido-analysis = { git = "https://github.com/ampactor-labs/sonido", rev = "d4b5816743169a502856a96e749b5d28e1ae2c6b" }
-
-[features]
-# Play the chords with one of sonido's newer factory patches (MultiSynth) in place of the sketch's
-# own vibraphone. Those engines are not on GitHub yet, so this builds only against a sonido checkout
-# on disk that has them: see "Trying sonido's newer voices" in README.md.
-engines = []
+sonido-synth = { git = "https://github.com/ampactor-labs/sonido", rev = "d02504e086db55d8dd9f8dcc1453e9338c70bc6b" }
+sonido-registry = { git = "https://github.com/ampactor-labs/sonido", rev = "d02504e086db55d8dd9f8dcc1453e9338c70bc6b" }
+sonido-analysis = { git = "https://github.com/ampactor-labs/sonido", rev = "d02504e086db55d8dd9f8dcc1453e9338c70bc6b" }
 
 [profile.release]
 opt-level = 3

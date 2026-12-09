@@ -6,6 +6,12 @@ machine. This file is a handoff, not a plan: the order of work stays in `README.
 step", and in `DECISIONS.md`. When everything below is done, and what it found is in those files,
 delete this file in a commit.
 
+**Where this stands, 2026-12-09.** Sections 1 to 3 are done, and section 4 but for the builder's
+answer on voices. What they found is in `CLAUDE.md`, in `DECISIONS.md` (call 13) and on the sketch's
+page. Section 4 describes sonido as it was on 2026-12-08: since then all of sonido's work is on its
+`main` on GitHub, every other branch pruned, and the sketch pins that `main`. What is left is the
+builder's: which voices to try, and the calls in section 5.
+
 The prompt that starts it:
 
 > Pull github.com/sonofagoose/rise-and-harmonize (default branch `ccr-334068b6-o8y9ag`; if it is not

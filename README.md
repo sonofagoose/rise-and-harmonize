@@ -46,10 +46,10 @@ sonido, renders the alarm's core gesture to two short recordings: the ladder of 
 and the landing on home, and a snooze with its walk home. Each rung of the ladder is levelled to one
 loudness as heard, by sonido's own meter, and both recordings are mastered to −11 LUFS, the
 builder's level, with the true peak at −2.5 dBTP; ffmpeg's meter agrees. Nobody has said how they
-sound yet. Built against a sonido that has its newer engines, the sketch plays the same with any of
-their twelve factory patches, and six were rendered as candidate voices for the alarm (2026-12-08).
+sound yet. The sketch plays the same with any of sonido's twelve factory patches, and six were
+rendered as candidate voices for the alarm (2026-12-08, and again at the current pin on 2026-12-09).
 The sketch's page, `sketches/sonido-alarm/README.md`, has the measurements, and three gaps in sonido
-that the sketch works around. See calls 13 and 14 in `DECISIONS.md`.
+that the sketch worked around until sonido fixed them. See calls 13 and 14 in `DECISIONS.md`.
 
 ## The design on one page
 
@@ -150,10 +150,10 @@ gave the sketch its loudness (call 14). All of it is in `DECISIONS.md`.
 ## The next step
 
 First, the builder's answers. A session on the builder's machine picked this up on 2026-12-08:
-everything here runs there as it did before, and the sketch now plays sonido's newer voices from
-the checkout there. The builder wants all of sonido's work solid and on its `main`; when it is, the
-sketch's pin moves there. What waits is the builder's: which voices the alarm should try, and calls
-12 to 14. `HANDOFF.md` stays until the answers are written down.
+everything here runs there as it did before. At the builder's word, all of sonido's work is now on
+its `main`, with three gaps the sketch had worked around fixed, and the sketch's pin has moved there
+(2026-12-09). What waits is the builder's: which voices the alarm should try, and calls 12 to 14.
+`HANDOFF.md` stays until the answers are written down.
 
 Then, recommended and not yet agreed: make the toy answer the question it was for. Does resolving
 the hanging chord feel good enough to want it tomorrow morning?

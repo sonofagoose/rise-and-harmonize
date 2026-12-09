@@ -95,15 +95,16 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
 - `verify-browser.mjs` launches `google-chrome`, or the Chrome or Chromium named in `CHROME`. It
   measures the sound through the page's own analyser, so it needs no sound card, and it passes
   `--autoplay-policy=no-user-gesture-required` so the page may start audio without a touch.
-- The sonido sketch fetches sonido from GitHub at a pinned commit. It masters to −11 LUFS, the
-  builder's level; a second argument masters to another (`-- OUT_DIR -16`). Two runs on one machine
-  gave the same recordings, bit for bit (2026-12-08). On a second machine, the builder's (Linux,
-  x86-64, rustc 1.99.0), all four recordings at −11 and −16 matched the sums on the sketch's page
-  bit for bit, and ffmpeg 9.0.2 read the same loudness and true peak (2026-12-08). The sketch's
-  page, `sketches/sonido-alarm/README.md`, also says how to build against a sonido checkout on disk:
-  from `sketches/sonido-alarm/`, with a `.cargo/config.toml` that git ignores, and never committing
-  the `Cargo.lock` it rewrites. Built that way with `--features engines`, a third argument plays the
-  chords with one of sonido's newer factory patches (`-- OUT_DIR -11 iron-bell`).
+- The sonido sketch fetches sonido from GitHub at a pinned commit, `d02504e`, sonido's `main` on
+  2026-12-08. It masters to −11 LUFS, the builder's level. A second argument masters to another
+  level, and a third plays the chords with one of sonido's twelve factory patches: `-- OUT_DIR -16`,
+  `-- OUT_DIR -11 iron-bell`. At this pin, four runs on the builder's machine (Linux, x86-64, rustc
+  1.99.0) made all four recordings at −11 and −16 bit for bit the same, matching the sums on the
+  sketch's page, and ffmpeg 9.0.2 there read the same loudness and true peak (2026-12-08 and
+  2026-12-09). At the pin before, `d4b5816`, a second machine had matched the first bit for bit. The
+  sketch's page, `sketches/sonido-alarm/README.md`, also says how to build against a sonido checkout
+  on disk: from `sketches/sonido-alarm/`, with a `.cargo/config.toml` that git ignores, and never
+  committing the `Cargo.lock` it rewrites.
 - `wrapmd.py` expects each paragraph and each list item on one long line. Tables, headings, images
   and code pass through. It is copied from gameguy, `spec/tools/wrapmd.py`.
 - `shot.js` needs Node with Playwright and a Chromium it can launch.
@@ -112,19 +113,27 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
 
 - **sonido** (`ampactor-labs/sonido`, public; AGPL-3.0-or-later or a commercial license): the
   builder's Rust DSP framework. One kernel runs unchanged in CLAP and VST3 plugins, a browser editor
-  and Daisy Seed pedal firmware. Its synth crate, `sonido-synth`, builds without the standard
-  library and builds for the browser (`wasm32-unknown-unknown`, checked 2026-12-08). It has modal
-  voices (vibraphone, celesta, kalimba, glockenspiel, marimba) and `chord_bell`, a bell whose
-  partials are a chord's tones. Its analysis crate measures loudness (LUFS) and true peak. Whether
-  it becomes this project's engine is call 13.
-- At the pinned commit, sonido's loudness meter gates blocks that do not overlap, its true peak
-  reads the sample peak, and its limiter's delay is not what it reports. The sketch works around all
-  three, and its page says how and what the likely fixes are. Fix them in sonido only with the
-  builder's word.
+  and Daisy Seed pedal firmware. Its synth crate, `sonido-synth`, has modal voices (vibraphone,
+  celesta, kalimba, glockenspiel, marimba) and `chord_bell`, a bell whose partials are a chord's
+  tones, and since 2026-12-08 on `main` the newer engines too: `MultiSynth`, five engines behind one
+  way of playing, twelve factory patches, an arpeggiator. Its analysis crate measures loudness
+  (LUFS) and true peak. Its theory crate, `sonido-theory`, also on `main` since 2026-12-08 and
+  carried over from the builder's game Treaty, is music theory in exact numbers: notes as ratios of
+  2, 3, 5 and 7, the wheel of fifths with its 24 major and minor chords, keys, chords and changes.
+  At `d02504e` both the synth crate, engines included, and the theory crate build without the
+  standard library, for the browser (`wasm32-unknown-unknown`) and for the Daisy Seed's chip
+  (`thumbv7em-none-eabihf`); checked 2026-12-09. Whether sonido becomes this project's engine is
+  call 13.
+- At `d4b5816`, sonido's loudness meter gated blocks that did not overlap, its true peak read the
+  sample peak, and its limiter's delay was not what it reported. The sketch worked around all three.
+  Sonido's PR #11 fixed them (merged 2026-12-08), and the sketch now uses sonido's meter and limiter
+  as they are; the sketch's page says how each fix was checked (2026-12-09). One small gap is left:
+  after its lookahead changes, the limiter reports its old latency until it has processed a sample.
+  Change sonido only with the builder's word.
 - **Handy** (`sonofagoose/sonido-r36s`): the builder's pocket synth on sonido for the R36S handheld.
-  It uses newer sonido synth engines (`MultiSynth`, twelve factory patches, an arpeggiator) that
-  were on no branch of sonido on GitHub on 2026-12-08. They are in the sonido checkout on the
-  builder's own machine, not yet pushed (checked 2026-12-08).
+  It plays sonido's newer synth engines (`MultiSynth`, twelve factory patches, an arpeggiator). They
+  were only in the sonido checkout on the builder's machine until 2026-12-08, when the builder had
+  all of sonido's work put on its `main` on GitHub and every other branch pruned.
 - **noodles**: the builder's phone-first music sketchpad, Vite and Tone.js. Part one proposes
   carrying over its four rules, and asks whether a morning's phrase should open in it (call 5).
 - The builder's phone, from the screenshot, is an Android phone (inferred). A real alarm needs a

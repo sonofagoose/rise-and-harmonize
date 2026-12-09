@@ -1,14 +1,11 @@
 //! The alarm's core gesture, rendered with sonido. A sketch, not the product: nobody has said how
 //! it sounds yet. Equal temperament, A4 = 440 Hz. Its page is `README.md`, beside `Cargo.toml`.
 //!
-//!   cargo run --release --manifest-path sketches/sonido-alarm/Cargo.toml -- OUT_DIR [MASTER_LUFS]
+//!   cargo run --release --manifest-path sketches/sonido-alarm/Cargo.toml -- \
+//!       OUT_DIR [MASTER_LUFS [VOICE]]
 //!
-//! or, built with the `engines` feature against a sonido that has the newer engines (README.md),
-//!
-//!   cargo run --release --features engines -- OUT_DIR MASTER_LUFS VOICE
-//!
-//! where VOICE is one of sonido's factory patches, such as "iron-bell", and the file names end in
-//! it ("ring-and-resolve-iron-bell.wav").
+//! where VOICE is an optional third argument naming one of sonido's twelve factory patches, such as
+//! "iron-bell", and the file names end in it ("ring-and-resolve-iron-bell.wav").
 //!
 //! writes two files to OUT_DIR, mastered to MASTER_LUFS integrated (default -11, the builder's
 //! studio level) by sonido's limiter, with the true peak held at -2 dBTP or below:
@@ -21,15 +18,17 @@
 //! meter to one loudness as heard, after the room and the master, so the ladder escalates in
 //! harmony and rhythm and not in level: "it gets more dominant before it gets louder" (DESIGN.md).
 //! Home lands as a vibraphone chord plus sonido's chord bell, whose partials are C, E and G. The
-//! voices are sonido's modal vibraphone; the room is sonido's reverb.
+//! voices are sonido's modal vibraphone (or a named factory patch via `MultiSynth`); the room is
+//! sonido's reverb.
 //!
-//! Loudness is sonido's meter, gated over overlapping blocks as ITU-R BS.1770-4 asks, and the true
-//! peak is found by oversampling four times. Both fill gaps in sonido's meter at the pinned commit,
-//! and `lufs` and `true_peak_db` say what the gaps are.
+//! Integrated loudness and true peak are measured directly by `sonido_analysis::LufsMeter`
+//! (`integrated()` and `true_peak_dbtp()`, ITU-R BS.1770-4), and the limiter's lookahead delay is
+//! compensated using `lim.latency_samples()`.
 
 use sonido_analysis::LufsMeter;
 use sonido_registry::EffectRegistry;
 use sonido_synth::modal::{Mallet, ModalBank, presets};
+use sonido_synth::{FACTORY_PATCHES, MultiSynth, SynthPatch};
 
 const FS: f32 = 48_000.0;
 const TARGET_LUFS: f32 = -20.0; // every window, dry, before the reverb and the master
@@ -54,17 +53,15 @@ enum Timbre {
 enum Sound {
     /// The sketch's own vibraphone: sonido's modal bars, the higher bars ringing shorter.
     Vibraphone,
-    /// One of sonido's newer factory patches, played by `MultiSynth`. Each strike holds its notes
-    /// until the next strike, or for 1.6 s if it is the last, then lets them go.
-    #[cfg(feature = "engines")]
-    Patch(sonido_synth::SynthPatch),
+    /// One of sonido's factory patches, played by `MultiSynth`. Each strike holds its notes until
+    /// the next strike, or for 1.6 s if it is the last, then lets them go.
+    Patch(SynthPatch),
 }
 
 /// A strike played by a factory patch: its own `MultiSynth`, so that a strike rings on, under its
 /// own gain, while the next one sounds, as the sketch's vibraphone bars do.
-#[cfg(feature = "engines")]
 struct Held {
-    synth: Box<sonido_synth::MultiSynth<8>>,
+    synth: Box<MultiSynth<8>>,
     notes: Vec<u8>,
     gain: f32,
     damp_from: Option<usize>,
@@ -130,12 +127,9 @@ fn make_voice(
 /// Render strikes dry, in stereo. A new chord damps the previous one over 150 ms (a damper pedal);
 /// a repeated strike of the same chord lets it ring.
 fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec<f32>, Vec<f32>) {
-    #[cfg(not(feature = "engines"))]
-    let _ = sound; // only the sketch's own vibraphone without the engines
     let n = (total_s * FS) as usize;
     let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
     let mut voices: Vec<Voice> = Vec::new();
-    #[cfg(feature = "engines")]
     let mut held: Vec<Held> = Vec::new();
     let mut next = 0usize;
     let mut last_label = "";
@@ -149,7 +143,6 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
                         v.damp_from = Some(i);
                     }
                 }
-                #[cfg(feature = "engines")]
                 for h in held.iter_mut() {
                     if h.damp_from.is_none() {
                         h.damp_from = Some(i);
@@ -157,10 +150,8 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
                 }
             }
             let count = s.notes.len() as f32;
-            #[cfg(feature = "engines")]
             let mut patch_notes: Vec<u8> = Vec::new();
             for (k, &(midi, timbre)) in s.notes.iter().enumerate() {
-                #[cfg(feature = "engines")]
                 if let (Sound::Patch(_), Timbre::Vibraphone) = (sound, timbre) {
                     patch_notes.push(midi as u8);
                     continue;
@@ -179,11 +170,10 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
                     i,
                 ));
             }
-            #[cfg(feature = "engines")]
             if let Sound::Patch(patch) = sound
                 && !patch_notes.is_empty()
             {
-                let mut synth = Box::new(sonido_synth::MultiSynth::<8>::new(FS));
+                let mut synth = Box::new(MultiSynth::<8>::new(FS));
                 synth.load_patch(patch);
                 let velocity = (s.velocity * 127.0).round() as u8;
                 for &note in &patch_notes {
@@ -217,7 +207,6 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
             sl += x * theta.cos();
             sr += x * theta.sin();
         }
-        #[cfg(feature = "engines")]
         for h in held.iter_mut() {
             if !h.released && i >= h.release_at {
                 for &note in &h.notes {
@@ -237,7 +226,6 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
             Some(d) => i < d + damp_len,
             None => i < v.started + (14.0 * FS) as usize,
         });
-        #[cfg(feature = "engines")]
         held.retain(|h| match h.damp_from {
             Some(d) => i < d + damp_len,
             None => {
@@ -251,82 +239,15 @@ fn render(strikes: &[Strike], gains: &[f32], total_s: f32, sound: Sound) -> (Vec
     (l, r)
 }
 
-/// Integrated loudness by ITU-R BS.1770-4. sonido's meter measures each 400 ms block, and the
-/// blocks overlap by 75 % (a new one every 100 ms), as the standard asks. At sonido d4b5816,
-/// `LufsMeter::integrated` gates blocks that do not overlap, and on these recordings that reads up
-/// to 0.3 dB low (checked against ffmpeg's ebur128 filter, 2026-12-08). Four meters, each with its
-/// block edges 100 ms later than the last, between them measure every block.
-fn lufs(l: &[f32], r: &[f32]) -> f32 {
-    const BLOCK: usize = 19_200; // 400 ms at 48 kHz
-    const HOP: usize = 4_800; // 100 ms
-    let mut blocks: Vec<f64> = Vec::new(); // each block's mean square, the two channels summed
-    for k in 0..4 {
-        // Silence ahead of the signal moves this meter's block edges k × 100 ms into it. The block
-        // that straddles the start is not one of the standard's, and is left out.
-        let pad = (BLOCK - k * HOP) % BLOCK;
-        let mut pl = vec![0.0f32; pad];
-        let mut pr = vec![0.0f32; pad];
-        pl.extend_from_slice(l);
-        pr.extend_from_slice(r);
-        let mut m = LufsMeter::new(FS);
-        for (j, (cl, cr)) in pl
-            .chunks_exact(BLOCK)
-            .zip(pr.chunks_exact(BLOCK))
-            .enumerate()
-        {
-            m.push_samples(cl, cr);
-            if k == 0 || j > 0 {
-                blocks.push(10f64.powf((f64::from(m.momentary()) + 0.691) / 10.0));
-            }
-        }
-    }
-    let absolute = 10f64.powf((-70.0 + 0.691) / 10.0); // -70 LUFS
-    let gated: Vec<f64> = blocks.into_iter().filter(|&ms| ms > absolute).collect();
-    if gated.is_empty() {
-        return f32::NEG_INFINITY;
-    }
-    let relative = gated.iter().sum::<f64>() / gated.len() as f64 * 0.1; // 10 LU under
-    let kept: Vec<f64> = gated.into_iter().filter(|&ms| ms > relative).collect();
-    (-0.691 + 10.0 * (kept.iter().sum::<f64>() / kept.len() as f64).log10()) as f32
+fn meter(l: &[f32], r: &[f32]) -> LufsMeter {
+    let mut m = LufsMeter::new(FS);
+    m.push_samples(l, r);
+    m
 }
 
-/// True peak in dBTP: the signal oversampled four times by a windowed sinc, after ITU-R BS.1770-4
-/// Annex 2. At sonido d4b5816, `LufsMeter::true_peak_dbtp` draws straight lines between samples,
-/// which never rise above the samples, so it reads the sample peak.
-fn true_peak_db(l: &[f32], r: &[f32]) -> f32 {
-    use core::f64::consts::PI;
-    const SIDE: usize = 12; // taps each side of the point
-    let phases: Vec<Vec<f64>> = (1..4)
-        .map(|p| {
-            // Tap j weighs x[i + 1 + j - SIDE]; the point is i + p/4.
-            let taps: Vec<f64> = (0..2 * SIDE)
-                .map(|j| {
-                    let d = p as f64 / 4.0 + (SIDE - 1) as f64 - j as f64;
-                    (PI * d).sin() / (PI * d) * (0.5 + 0.5 * (PI * d / SIDE as f64).cos())
-                })
-                .collect();
-            let sum: f64 = taps.iter().sum();
-            taps.iter().map(|t| t / sum).collect()
-        })
-        .collect();
-    let mut peak = 0.0f64;
-    for x in [l, r] {
-        for i in 0..x.len() {
-            peak = peak.max(f64::from(x[i].abs()));
-            if i + 1 < SIDE || i + SIDE >= x.len() {
-                continue; // the first and last quarter millisecond: sample peak only
-            }
-            for taps in &phases {
-                let y: f64 = taps
-                    .iter()
-                    .enumerate()
-                    .map(|(j, t)| t * f64::from(x[i + 1 + j - SIDE]))
-                    .sum();
-                peak = peak.max(y.abs());
-            }
-        }
-    }
-    (20.0 * peak.log10()) as f32
+/// Integrated loudness in LUFS, by sonido's ITU-R BS.1770-4 meter.
+fn lufs(l: &[f32], r: &[f32]) -> f32 {
+    meter(l, r).integrated()
 }
 
 /// The window each strike falls in.
@@ -395,29 +316,16 @@ fn reverb(l: &mut [f32], r: &mut [f32]) {
 
 /// sonido's limiter, driven by `pre_gain_db`, with its threshold as the brickwall and its ceiling
 /// at 0 dB (release and lookahead at their defaults). Its delay is removed, so the output lines up
-/// with the input sample for sample.
+/// with the input sample for sample. The delay is `latency_samples()`, asked before processing.
+/// That is right at the default lookahead; after a lookahead change, sonido (d02504e) reports the
+/// new latency only once the limiter has processed a sample.
 fn limit(l: &[f32], r: &[f32], pre_gain_db: f32, brickwall_db: f32) -> (Vec<f32>, Vec<f32>) {
     let registry = EffectRegistry::new();
-    let make = || {
-        let mut lim = registry.create("limiter", FS).expect("limiter");
-        lim.effect_set_param(0, brickwall_db);
-        lim.effect_set_param(1, 0.0);
-        lim.snap_params();
-        lim
-    };
-    // The delay is measured with an impulse, not read from latency_samples(). At sonido d4b5816
-    // the limiter delays by (buffer length - 1 - lookahead) samples: 239 at its 5 ms default,
-    // where it reports 240, and the mirror image of the setting everywhere else.
-    let delay = {
-        let mut probe = make();
-        (0..4096)
-            .find(|&i| {
-                let x = if i == 0 { 0.001 } else { 0.0 };
-                probe.process_stereo(x, x).0 != 0.0
-            })
-            .expect("the limiter passes an impulse")
-    };
-    let mut lim = make();
+    let mut lim = registry.create("limiter", FS).expect("limiter");
+    lim.effect_set_param(0, brickwall_db);
+    lim.effect_set_param(1, 0.0);
+    lim.snap_params();
+    let delay = lim.latency_samples();
     let g = 10f32.powf(pre_gain_db / 20.0);
     let n = l.len();
     let (mut ol, mut or) = (Vec::with_capacity(n), Vec::with_capacity(n));
@@ -466,7 +374,8 @@ fn master(l: &[f32], r: &[f32], target: f32) -> (Vec<f32>, Vec<f32>, Master) {
             pre += err;
             (ol, or) = limit(l, r, pre, brickwall);
         }
-        let true_peak = true_peak_db(&ol, &or);
+        let m = meter(&ol, &or);
+        let true_peak = m.true_peak_dbtp();
         if true_peak > TRUE_PEAK_MAX && brickwall > TRUE_PEAK_MAX - 3.0 {
             brickwall -= 0.25;
             continue;
@@ -489,7 +398,7 @@ fn master(l: &[f32], r: &[f32], target: f32) -> (Vec<f32>, Vec<f32>, Master) {
             }
         }
         let master = Master {
-            lufs: lufs(&ol, &or),
+            lufs: m.integrated(),
             true_peak,
             pre_gain_db: pre,
             brickwall_db: brickwall,
@@ -599,10 +508,10 @@ fn piece(
     let on_target = (m.lufs - target).abs() < 0.1;
     if !(level && on_target) {
         println!(
-            "    NOT LEVEL: after {round} rounds the windows are {spread:.2} dB apart and the whole \
-             measures {:.1} LUFS, not {target:.1}. The limiter is working so hard that a window's \
-             level no longer follows its gain. This recording does not hold the ladder's \
-             loudness; a lower MASTER_LUFS may.",
+            "    NOT LEVEL: after {round} rounds the windows are {spread:.2} dB apart and the \
+             whole measures {:.1} LUFS, not {target:.1}. The limiter is working so hard that a \
+             window's level no longer follows its gain. This recording does not hold the \
+             ladder's loudness; a lower MASTER_LUFS may.",
             m.lufs
         );
     }
@@ -616,37 +525,25 @@ fn choose(name: Option<&str>) -> (Sound, String, String) {
     let Some(name) = name else {
         return (Sound::Vibraphone, String::new(), "vibraphone".into());
     };
-    #[cfg(feature = "engines")]
-    {
-        use sonido_synth::FACTORY_PATCHES;
-        let key = |s: &str| s.to_lowercase().replace(['-', '_'], " ");
-        if let Some(p) = FACTORY_PATCHES.iter().find(|p| key(p.name) == key(name)) {
-            println!(
-                "voice: {}, sonido's {} factory patch; the chord bell at home as always",
-                p.name,
-                p.engine.label()
-            );
-            return (
-                Sound::Patch(*p),
-                format!("-{}", key(p.name).replace(' ', "-")),
-                key(p.name),
-            );
-        }
-        let names: Vec<&str> = FACTORY_PATCHES.iter().map(|p| p.name).collect();
-        eprintln!(
-            "No factory patch is called {name:?}. There are: {}.",
-            names.join(", ")
+    let key = |s: &str| s.to_lowercase().replace(['-', '_'], " ");
+    if let Some(p) = FACTORY_PATCHES.iter().find(|p| key(p.name) == key(name)) {
+        println!(
+            "voice: {}, sonido's {} factory patch; the chord bell at home as always",
+            p.name,
+            p.engine.label()
         );
-        std::process::exit(2);
-    }
-    #[cfg(not(feature = "engines"))]
-    {
-        eprintln!(
-            "A VOICE ({name:?}) needs the engines feature and a sonido that has them: see \
-             \"Trying sonido's newer voices\" in README.md."
+        return (
+            Sound::Patch(*p),
+            format!("-{}", key(p.name).replace(' ', "-")),
+            key(p.name),
         );
-        std::process::exit(2);
     }
+    let names: Vec<&str> = FACTORY_PATCHES.iter().map(|p| p.name).collect();
+    eprintln!(
+        "No factory patch is called {name:?}. There are: {}.",
+        names.join(", ")
+    );
+    std::process::exit(2);
 }
 
 fn v(midis: &[f32]) -> Vec<(f32, Timbre)> {

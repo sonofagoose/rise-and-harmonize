@@ -105,21 +105,30 @@ part of it.
       moves into sonido. The loop answers the question everything else waits on, and it needs no new
       engine to do it.
     - What it needs: sonido's newer synth engines, which Handy uses (`MultiSynth`, twelve factory
-      patches, an arpeggiator), are not on any branch of sonido on GitHub as of 2026-12-08. Work
+      patches, an arpeggiator). On 2026-12-08 they were on no branch of sonido on GitHub, and work
       here can only build on what is pushed.
-    - Found on the builder's machine, 2026-12-08: the engines are in the sonido checkout there, all
-      of them, and not yet pushed. Built against them, the sketch plays the ladder with any of their
-      twelve factory patches (its page, "Trying sonido's newer voices").
+    - Found on the builder's machine, 2026-12-08: the engines were in the sonido checkout there, all
+      of them, and not yet pushed. Built against them, the sketch played the ladder with any of
+      their twelve factory patches.
     - Whether they go to GitHub, answered 2026-12-08: "I want all of sonido's work to be solid and
-      on main and prune any branches." Another session of the builder's does that work in sonido.
-      Once sonido's `main` on GitHub has the engines, the sketch's pin moves to it.
-    - Found while mastering the sketch, 2026-12-08: at the pinned commit, sonido's loudness meter
-      gates blocks that do not overlap, so on struck, ringing chords it read 0.3 dB low; its true
-      peak reads only the sample peak; and its limiter's delay is not what the limiter reports. The
-      sketch works around all three. Its page, `sketches/sonido-alarm/README.md`, has the
-      measurements and the likely fixes. The fixes belong in sonido, with the builder's word. The
-      sonido on the builder's machine still has all three (checked 2026-12-08): its newer work
-      leaves the meter and the limiter as they are.
+      on main and prune any branches." Another session of the builder's did that work in sonido.
+    - Done, 2026-12-08: all of sonido's work is on its `main` on GitHub, engines included, and every
+      other branch is pruned (sonido's PR #11, merged as `d02504e`). The sketch's pin moved to
+      `d02504e`, and it plays any factory patch with no special build (its page, "Other voices").
+      Checked here, 2026-12-09: four runs made the same recordings bit for bit, and `sonido-synth`,
+      engines included, still builds without the standard library, for the browser and for the Daisy
+      Seed's chip. The same merge brought `sonido-theory`, music theory in exact numbers from the
+      builder's game Treaty, with its own wheel of fifths. Whether this project's theory should come
+      from it has not been asked.
+    - Found while mastering the sketch, 2026-12-08: at the commit then pinned, `d4b5816`, sonido's
+      loudness meter gated blocks that did not overlap, so on struck, ringing chords it read 0.3 dB
+      low; its true peak read only the sample peak; and its limiter's delay was not what the limiter
+      reported. The sketch worked around all three. The same PR #11 fixed them, and the sketch now
+      uses sonido's meter and limiter as they are. Checked here, 2026-12-09, against ffmpeg and
+      against the sketch's own workarounds; its page, `sketches/sonido-alarm/README.md`, has the
+      measurements, in "What sonido lacked". One small gap is left: after its lookahead changes, the
+      limiter reports its old latency until it has processed a sample. Its fix, like any change to
+      sonido, waits for the builder's word.
     - License: sonido is AGPL-3.0-or-later, or a commercial license. Anything that ships with sonido
       inside is under the AGPL unless sonido's owner licenses it otherwise.
     - Until the builder says: the toy keeps its Web Audio synth, and sonido appears only in the
@@ -138,8 +147,9 @@ part of it.
       strikes. The limiter takes up to 16.4 dB off the loudest strike, and more than 3 dB off 29 %
       of the sound. It works so hard that the rungs' levels hardly follow their gains: to come out
       level, the rungs and home had to go in 7.2 dB apart. At −16 the limiter takes off at most 2.9
-      dB, and they go in 1.1 dB apart. Whether the strikes keep their snap at −11 is for his ears;
-      he has a pair at one loudness that differs only in the limiting.
+      dB, and they go in 1.1 dB apart. These figures held at both pins, `d4b5816` and `d02504e`.
+      Whether the strikes keep their snap at −11 is for the builder's ears, with a pair at one
+      loudness that differs only in the limiting (the sketch's page says how to make it).
     - Open: the alarm's own levels. On a phone, how loud the alarm is comes from the phone's alarm
       volume and from the app's own gain, and the ladder ends in "only then volume", which needs
       room above the rungs before it. Proposed: the master level is the top of the ladder, where it
@@ -148,11 +158,12 @@ part of it.
     - Also proposed, and a bet until heard: a voice that reaches −11 without being squeezed is a
       denser one. A sustained sound under the strikes, or bars struck more often, has less between
       its peaks and its loudness than struck bars ringing out.
-    - Measured, not heard, 2026-12-08, with six of sonido's newer voices on the ladder at −11: the
-      limiter takes more than 3 dB off 8 to 10 % of the FM voices' sound (IRON BELL, DX GLASS EP),
-      whose held notes sustain, against 29 % of the sketch's vibraphone's and 42 % of KALIMBA's.
-      The sketch could not level the plucked SILK HARP at −11 with its true peak held under −2
-      dBTP; at −16 it could. The sketch's page, "Trying sonido's newer voices", has the tables.
+    - Measured, not heard, with six of sonido's newer voices on the ladder at −11 (2026-12-08, and
+      again at `d02504e` on 2026-12-09, with the same result): the limiter takes more than 3 dB off
+      8 to 10 % of the FM voices' sound (IRON BELL, DX GLASS EP), whose held notes sustain, against
+      29 % of the sketch's vibraphone's and 42 % of KALIMBA's. The sketch could not level the
+      plucked SILK HARP at −11 with its true peak held under −2 dBTP; at −16 it could. The sketch's
+      page, "Other voices", has the tables.
     - Until the builder says: the sketch masters to −11 LUFS, his level, with the true peak at −2
       dBTP or below. It renders at any other level for comparison (`-- OUT_DIR -16`).
 
@@ -178,8 +189,8 @@ until it is tried.
 - Each rung of the ladder of pull (triad, seventh, flat ninth) is felt as more urgent than the last,
   at the same loudness. The sonido sketch holds the loudness level as heard: mastered to −11 LUFS,
   the four rungs and home measure within 0.14 dB of one another (sonido's meter, with its blocks
-  overlapping as the standard asks), and between −10.7 and −10.8 LUFS by ffmpeg's (2026-12-08).
-  Whether the urgency rises is for ears.
+  overlapping as the standard asks), and between −10.7 and −10.8 LUFS by ffmpeg's (2026-12-08, and
+  again at sonido `d02504e`, 2026-12-09). Whether the urgency rises is for ears.
   - Corrected 2026-12-08: this line said that each rung measured −20.0 LUFS dry, and the quicker
     rung −20.3. That was sonido's meter with its blocks end to end, and the sketch then levelled
     each chord struck alone. Measured as the standard asks, levelling each chord alone leaves the
