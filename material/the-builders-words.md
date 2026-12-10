@@ -93,6 +93,16 @@ against it:
 Two readings, marked as readings: "fs" is "for sure", and "drop from" is "draw from", since the
 message was dictated.
 
+## 2026-12-10: tuning
+
+Sent after the research report was delivered. The summary that came with it said of sonido: "The
+main gap is that the synth only plays equal-tempered MIDI notes, so it can't sound its own theory
+crate's pure intervals." The builder had not yet read that message in full.
+
+> yeah I actually think that equal temperament should be the default focus and that different
+> tunings should be easily allowed/worked with...  anyway, I'm about to read your full message.
+> break it down for me?
+
 ## The screenshot, described
 
 The picture itself is not in the repository. The repository is public, and the picture shows another

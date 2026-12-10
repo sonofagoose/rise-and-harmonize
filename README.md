@@ -147,9 +147,10 @@ The direction, and three calls. The direction, in the builder's words of 2026-12
 thing to actually teach Harmony theory and music theory and voice leading and everything over time".
 On the same day the builder answered three of the fifteen calls: sonido is the sound engine (13),
 the master is −11 LUFS on the builder's ears (14), and the face is the wheel while awake and a
-quieter one when the alarm rings (12, a yes in passing to the recommendation). Calls 1 to 11 are
-open, though Piece 1 answered some in practice, and so is call 15, the alarm's voice. All of it is
-in `DECISIONS.md`.
+quieter one when the alarm rings (12, a yes in passing to the recommendation). On 2026-12-10 the
+builder answered the tuning (7): equal temperament by default, with other tunings easy to bring in.
+Calls 1 to 6 and 8 to 11 are open, though Piece 1 answered some in practice, and so is call 15, the
+alarm's voice. All of it is in `DECISIONS.md`.
 
 ## The next step
 

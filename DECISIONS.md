@@ -3,22 +3,23 @@
 What is settled, what is open, and why. The builder decides what this is. A decision lands here with
 the builder's words quoted and dated. Until then a recommendation is only a recommendation.
 
-Brought up to date: 2026-12-09.
+Brought up to date: 2026-12-10.
 
 ## Settled: what the builder has said
 
 The words in full are in `material/the-builders-words.md`.
 
-| What is settled                                                  | The builder's words                                                                                              | When       |
-|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|------------|
-| It is an alarm clock that teaches music theory and harmony.      | "an alarm clock that taught you music theory and Harmony and like all the stuff"                                 | 2026-11-26 |
-| It is ambitious.                                                 | "be ambitious"                                                                                                   | 2026-11-26 |
-| It is fun, it holds together, and it is not overwhelming.        | "go wild and have fun - and maintain coherence it shouldn't be overwhelming"                                     | 2026-11-26 |
-| The design is kept in this repository, as documents.             | "hold essence of this conversation so far in the repo"                                                           | 2026-11-27 |
-| It really teaches: harmony, theory and voice leading, over time. | "I want this thing to actually teach Harmony theory and music theory and voice leading and everything over time" | 2026-12-09 |
-| Sonido is the sound engine (call 13).                            | "Sonido fs the engine."                                                                                          | 2026-12-09 |
-| The master is −11 LUFS, on the builder's ears (call 14).         | "Master things to -11 and that's trusting my ears"                                                               | 2026-12-09 |
-| What was recommended on calls 12, 13 and 14 stands.              | "and yeah all the other suggestions sure why not"                                                                | 2026-12-09 |
+| What is settled                                                                | The builder's words                                                                                              | When       |
+|--------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|------------|
+| It is an alarm clock that teaches music theory and harmony.                    | "an alarm clock that taught you music theory and Harmony and like all the stuff"                                 | 2026-11-26 |
+| It is ambitious.                                                               | "be ambitious"                                                                                                   | 2026-11-26 |
+| It is fun, it holds together, and it is not overwhelming.                      | "go wild and have fun - and maintain coherence it shouldn't be overwhelming"                                     | 2026-11-26 |
+| The design is kept in this repository, as documents.                           | "hold essence of this conversation so far in the repo"                                                           | 2026-11-27 |
+| It really teaches: harmony, theory and voice leading, over time.               | "I want this thing to actually teach Harmony theory and music theory and voice leading and everything over time" | 2026-12-09 |
+| Sonido is the sound engine (call 13).                                          | "Sonido fs the engine."                                                                                          | 2026-12-09 |
+| The master is −11 LUFS, on the builder's ears (call 14).                       | "Master things to -11 and that's trusting my ears"                                                               | 2026-12-09 |
+| What was recommended on calls 12, 13 and 14 stands.                            | "and yeah all the other suggestions sure why not"                                                                | 2026-12-09 |
+| Equal temperament is the default; other tunings are easy to bring in (call 7). | "equal temperament should be the default focus and that different tunings should be easily allowed/worked with"  | 2026-12-10 |
 
 The name of the repository, rise-and-harmonize, is the builder's.
 
@@ -52,8 +53,9 @@ come from is not in this repository.
 
 Calls 1 to 7 are stated in full at the end of `DESIGN.md`, and calls 8 to 11 at the end of
 `THE-DIAL.md`. Calls 12 to 15 came up after the two parts were written, and are stated in full here.
-This is the ledger. The builder answered calls 12, 13 and 14 on 2026-12-09. Calls 1 to 11 are open,
-though Piece 1 answered some in practice, and call 15, the alarm's voice, is new and open.
+This is the ledger. The builder answered calls 12, 13 and 14 on 2026-12-09, and call 7 on
+2026-12-10. Calls 1 to 6 and 8 to 11 are open, though Piece 1 answered some in practice, and call
+15, the alarm's voice, is new and open.
 
 1. **The first build.** A web toy for feel, or straight to a native alarm?
    - Answered in practice: the web toy came first (Piece 1). The native alarm is still ahead.
@@ -79,10 +81,18 @@ though Piece 1 answered some in practice, and call 15, the alarm's voice, is new
    - Recommended: later. Touch is the floor, and the first toy is touch only.
    - Until the builder says: touch only.
 7. **Tuning.** Equal temperament, or just intonation over the drone?
-   - The code says the builder settled it as equal temperament with A4 at 440 Hz. The comment above
-     `midiToFreq` in `js/theory.js` reads "Call 7 settled by Morgan". The builder's words are not in
-     this repository. To confirm, and then quote here.
-   - Until then: equal temperament, as built. The sonido sketch uses it too.
+   - The code said so first: the comment above `midiToFreq` in `js/theory.js` reads "Call 7 settled
+     by Morgan", for equal temperament with A4 at 440 Hz, before the builder's words were in this
+     repository.
+   - Answered 2026-12-10: "equal temperament should be the default focus and that different tunings
+     should be easily allowed/worked with". It was said of sonido, in reply to the research report's
+     finding that sonido's synth plays only equal-tempered notes and so cannot sound the pure
+     intervals of its own theory crate. It is taken to cover this project too, which is built in
+     equal temperament already.
+   - So: equal temperament is the default, here and in sonido, and another tuning should be easy to
+     bring in and work with. The toy and the sketch stay as built. Just intonation over the drone,
+     as part one put it, becomes something that can be switched in and heard, and no longer a choice
+     between the two.
 8. **Which way round.** Fifths clockwise, or the mirror?
    - Recommended: fifths clockwise, as every textbook and the circle-of-fifths app draw it. The cost
      is that resolving runs anticlockwise.

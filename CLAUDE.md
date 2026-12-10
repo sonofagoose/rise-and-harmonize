@@ -21,13 +21,13 @@ wheel), and a sketch of the alarm's sound in sonido. The alarm itself is not bui
    papers the parts cite, at the strength the parts give them and no stronger.
 4. The two parts. Everything in them is a proposal until the builder says yes.
 5. The code says what the build does today. It is not a decision, and neither are its comments:
-   `js/theory.js` calls call 7 "settled by Morgan", and `DECISIONS.md` does not yet have his words
-   for it.
+   `js/theory.js` called call 7 "settled by Morgan" before `DECISIONS.md` had the builder's words
+   for it. It has them since 2026-12-10.
 
 ## What is and is not decided
 
 - The builder decides what this is. So far the builder has given the direction, and answered calls
-  12, 13 and 14 (2026-12-09).
+  12, 13 and 14 (2026-12-09) and call 7 (2026-12-10).
 - Never present a proposal as decided. Never call a thing built, heard or tested that isn't.
 - Open means not decided: ask the builder. `DECISIONS.md` says what stands in until then.
 - When the builder answers a call, quote the words, with the date, in `DECISIONS.md` and at the
@@ -127,7 +127,9 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
   standard library, for the browser (`wasm32-unknown-unknown`) and for the Daisy Seed's chip
   (`thumbv7em-none-eabihf`); checked 2026-12-09. Sonido is this project's sound engine: "Sonido fs
   the engine." (call 13, 2026-12-09). The builder's aim for it: "the best for anything that has to
-  drop from theory or music or synthesis" ("drop" reads as "draw").
+  drop from theory or music or synthesis" ("drop" reads as "draw"). Its tuning, in the builder's
+  words of 2026-12-10: "equal temperament should be the default focus and that different tunings
+  should be easily allowed/worked with".
 - At `d4b5816`, sonido's loudness meter gated blocks that did not overlap, its true peak read the
   sample peak, and its limiter's delay was not what it reported. The sketch worked around all three.
   Sonido's PR #11 fixed them (merged 2026-12-08), and the sketch now uses sonido's meter and limiter

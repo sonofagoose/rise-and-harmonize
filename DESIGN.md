@@ -284,6 +284,9 @@ first thing.
 7. **Tuning.** Equal temperament, or just intonation over the drone (a 3:2 fifth, a 5:4 third)? A
    just dominant seventh, 4:5:6:7, puts its seventh 31 cents below the equal-tempered one (969 cents
    against 1000), and it may lean toward home less for being so smooth. A question for the ear.
+   - Answered by the builder, 2026-12-10: "equal temperament should be the default focus and that
+     different tunings should be easily allowed/worked with". So equal temperament is the default,
+     and another tuning is something to switch in and hear. See call 7 in `DECISIONS.md`.
 
 ## The first step (recommendation)
 
