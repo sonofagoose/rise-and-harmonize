@@ -3,24 +3,37 @@
 What is settled, what is open, and why. The builder decides what this is. A decision lands here with
 the builder's words quoted and dated. Until then a recommendation is only a recommendation.
 
-Brought up to date: 2026-12-08.
+Brought up to date: 2026-12-09.
 
 ## Settled: what the builder has said
 
 The words in full are in `material/the-builders-words.md`.
 
-| What is settled                                              | The builder's words                                                                   | When       |
-|--------------------------------------------------------------|---------------------------------------------------------------------------------------|------------|
-| It is an alarm clock that teaches music theory and harmony.  | "an alarm clock that taught you music theory and Harmony and like all the stuff"      | 2026-11-26 |
-| It is ambitious.                                             | "be ambitious"                                                                        | 2026-11-26 |
-| It is fun, it holds together, and it is not overwhelming.    | "go wild and have fun - and maintain coherence it shouldn't be overwhelming"          | 2026-11-26 |
-| The design is kept in this repository, as documents.         | "hold essence of this conversation so far in the repo"                                | 2026-11-27 |
+| What is settled                                                  | The builder's words                                                                                              | When       |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|------------|
+| It is an alarm clock that teaches music theory and harmony.      | "an alarm clock that taught you music theory and Harmony and like all the stuff"                                 | 2026-11-26 |
+| It is ambitious.                                                 | "be ambitious"                                                                                                   | 2026-11-26 |
+| It is fun, it holds together, and it is not overwhelming.        | "go wild and have fun - and maintain coherence it shouldn't be overwhelming"                                     | 2026-11-26 |
+| The design is kept in this repository, as documents.             | "hold essence of this conversation so far in the repo"                                                           | 2026-11-27 |
+| It really teaches: harmony, theory and voice leading, over time. | "I want this thing to actually teach Harmony theory and music theory and voice leading and everything over time" | 2026-12-09 |
+| Sonido is the sound engine (call 13).                            | "Sonido fs the engine."                                                                                          | 2026-12-09 |
+| The master is −11 LUFS, on the builder's ears (call 14).         | "Master things to -11 and that's trusting my ears"                                                               | 2026-12-09 |
+| What was recommended on calls 12, 13 and 14 stands.              | "and yeah all the other suggestions sure why not"                                                                | 2026-12-09 |
 
 The name of the repository, rise-and-harmonize, is the builder's.
 
 **Taken up, and not yet a yes to any detail.** Part one proposed a clock face that is the circle of
 fifths. The builder then asked how far the concept goes "in the mesh with like the clock that is the
 circle of fifths as well". That is taking the idea up. It is not a yes to anything in part two.
+
+The last row is a yes given in passing to several recommendations at once. Each is quoted at its
+call below, as it was put, so that the yes can be read against it.
+
+**An aim for sonido.** In the same message the builder asked how to "make sonido the best for
+anything that has to drop from theory or music or synthesis" ("drop" reads as "draw"; the message
+was dictated). That is an aim for sonido, the builder's own repository, and the question behind a
+research report. It is not yet a plan, and a change to sonido still waits for the builder's word
+each time.
 
 Nothing else is settled in the builder's words, as far as this repository shows. A comment in the
 code says one call was settled; see call 7.
@@ -38,9 +51,9 @@ come from is not in this repository.
 ## Open: the calls
 
 Calls 1 to 7 are stated in full at the end of `DESIGN.md`, and calls 8 to 11 at the end of
-`THE-DIAL.md`. Calls 12 to 14 came up after the two parts were written, and are stated in full here.
-This is the ledger. None has been answered in full in the builder's words; call 14 has his words for
-part of it.
+`THE-DIAL.md`. Calls 12 to 15 came up after the two parts were written, and are stated in full here.
+This is the ledger. The builder answered calls 12, 13 and 14 on 2026-12-09. Calls 1 to 11 are open,
+though Piece 1 answered some in practice, and call 15, the alarm's voice, is new and open.
 
 1. **The first build.** A web toy for feel, or straight to a native alarm?
    - Answered in practice: the web toy came first (Piece 1). The native alarm is still ahead.
@@ -90,7 +103,12 @@ part of it.
     - Recommended: both, at different moments. The wheel is the face when you are awake and playing.
       When the alarm rings, everything outside the key's seven chords dims away and home glows, so a
       half-asleep thumb meets one obvious touch.
-    - Until the builder says: the wheel, as built.
+    - Answered 2026-12-09: "and yeah all the other suggestions sure why not". What had been put: "I
+      recommend both. The wheel is the face while you're awake. When the alarm rings, everything
+      outside the key dims and home glows." So both, at different moments. It is a yes in passing to
+      the recommendation as a whole; how the alarm-time face looks is still to be drawn and shown to
+      the builder.
+    - Until that face is built: the wheel, as built.
 13. **Sonido as the sound engine.** Raised by the builder on 2026-12-08: "btw I was thinking about
     utilizing my repo "sonido"".
     - Recommended: yes, as one engine under every surface: the web toy (compiled to WebAssembly, run
@@ -119,7 +137,7 @@ part of it.
       engines included, still builds without the standard library, for the browser and for the Daisy
       Seed's chip. The same merge brought `sonido-theory`, music theory in exact numbers from the
       builder's game Treaty, with its own wheel of fifths. Whether this project's theory should come
-      from it has not been asked.
+      from it was asked on 2026-12-09, below.
     - Found while mastering the sketch, 2026-12-08: at the commit then pinned, `d4b5816`, sonido's
       loudness meter gated blocks that did not overlap, so on struck, ringing chords it read 0.3 dB
       low; its true peak read only the sample peak; and its limiter's delay was not what the limiter
@@ -131,8 +149,16 @@ part of it.
       sonido, waits for the builder's word.
     - License: sonido is AGPL-3.0-or-later, or a commercial license. Anything that ships with sonido
       inside is under the AGPL unless sonido's owner licenses it otherwise.
-    - Until the builder says: the toy keeps its Web Audio synth, and sonido appears only in the
-      sketch.
+    - Answered 2026-12-09: "Sonido fs the engine." So sonido is the sound engine.
+    - The order was put with it: "The resolve loop gets built first on the toy's current browser
+      sound, then the sound moves into sonido." It got "and yeah all the other suggestions sure why
+      not", so the order stands.
+    - Whether the theory should come from `sonido-theory` was put as a question in the same message,
+      and the answer does not single it out. The builder's aim for sonido, above, points the same
+      way. Taken as the direction, to be worked out and put to the builder again as a concrete
+      change before the toy's own theory (`js/theory.js`) is replaced.
+    - Until the resolve loop is built: the toy keeps its Web Audio synth, and sonido appears only in
+      the sketch.
 14. **How loud.** Raised by the builder on 2026-12-08: "Not sure about standards but when i
     engineered in a studio i would master tracks at -11  LUFS."
     - Done on those words: the sketch masters both its recordings to −11 LUFS integrated, with the
@@ -164,8 +190,24 @@ part of it.
       29 % of the sketch's vibraphone's and 42 % of KALIMBA's. The sketch could not level the
       plucked SILK HARP at −11 with its true peak held under −2 dBTP; at −16 it could. The sketch's
       page, "Other voices", has the tables.
-    - Until the builder says: the sketch masters to −11 LUFS, his level, with the true peak at −2
-      dBTP or below. It renders at any other level for comparison (`-- OUT_DIR -16`).
+    - Answered 2026-12-09: "Yeah dude I told you that Master things to -11 and that's trusting my
+      ears and so f*** it it beats everything else". So −11 LUFS is the level, on the builder's
+      ears. The message does not say whether the builder has heard the sketch's recordings.
+    - The alarm's own levels were put with it: "−11 is the top of the ladder, and the steps before
+      it play lower, set by ear." That got "and yeah all the other suggestions sure why not", so the
+      proposal above stands, and the lower levels are still to be set by ear on the phone.
+    - So: the sketch masters to −11 LUFS with the true peak at −2 dBTP or below. It renders at any
+      other level for comparison (`-- OUT_DIR -16`).
+15. **The alarm's voice.** Which of sonido's voices should the alarm try? Put to the builder on
+    2026-12-09 and not answered yet: it waits for the builder's ears.
+    - The candidates: the sketch's own vibraphone, and six of sonido's factory patches, the modal
+      VIBRAPHONE, KALIMBA and CRYSTAL BOWL, the FM IRON BELL and DX GLASS EP, and the plucked SILK
+      HARP. The sketch renders the ladder and the snooze with each (its page, "Other voices"), and
+      the measurements are there. Nobody has heard them.
+    - Measured, not heard: at −11 the held voices (the FM pair, and the bowed bowl) are squeezed
+      least by the limiter and the struck voices most, and the sketch could not bring SILK HARP
+      level at −11. See call 14.
+    - Until the builder says: the sketch's own vibraphone, with sonido's chord bell at home.
 
 ## Proposed to set aside
 

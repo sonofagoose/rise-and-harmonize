@@ -82,8 +82,9 @@ draws them. The whole face is said with five words:
 - A **hand** points at a place. Home and the two hands together make a chord.
 - A **turn** is the only way anything changes.
 
-Piece 1 draws a fuller face than this: the whole wheel of chords. Which face, and when, is call 12
-in `DECISIONS.md`.
+Piece 1 draws a fuller face than this: the whole wheel of chords. Which face, and when, was call 12
+in `DECISIONS.md`. The builder's answer, given in passing on 2026-12-09, is both: the wheel while
+you are awake, and when the alarm rings everything outside the key dims and home glows.
 
 Each cycle of the clock teaches one thing, and arrives at its own speed:
 
@@ -136,27 +137,30 @@ Each cycle of the clock teaches one thing, and arrives at its own speed:
 | `art/`                            | The drawing of the time as a chord.                                    |
 | `tools/`                          | Wrapping a document, and redrawing the picture.                        |
 | `CLAUDE.md`                       | How to work in this repository.                                        |
-| `HANDOFF.md`                      | How a session on the builder's machine picks this up. Temporary.       |
 
 Read the builder's words first, then part one, then part two. A later part corrects an earlier one,
 and each correction is marked where it stands.
 
 ## What is decided
 
-Little. The builder has given the direction and no more. Fourteen calls are open. None has been
-answered in full in the builder's words, though Piece 1 answered some in practice, and the builder
-gave the sketch its loudness (call 14). All of it is in `DECISIONS.md`.
+The direction, and three calls. The direction, in the builder's words of 2026-12-09: "I want this
+thing to actually teach Harmony theory and music theory and voice leading and everything over time".
+On the same day the builder answered three of the fifteen calls: sonido is the sound engine (13),
+the master is −11 LUFS on the builder's ears (14), and the face is the wheel while awake and a
+quieter one when the alarm rings (12, a yes in passing to the recommendation). Calls 1 to 11 are
+open, though Piece 1 answered some in practice, and so is call 15, the alarm's voice. All of it is
+in `DECISIONS.md`.
 
 ## The next step
 
-First, the builder's answers. A session on the builder's machine picked this up on 2026-12-08:
-everything here runs there as it did before. At the builder's word, all of sonido's work is now on
-its `main`, with three gaps the sketch had worked around fixed, and the sketch's pin has moved there
-(2026-12-09). What waits is the builder's: which voices the alarm should try, and calls 12 to 14.
-`HANDOFF.md` stays until the answers are written down.
+A session on the builder's machine picked this up on 2026-12-08: everything here runs there as it
+did before. At the builder's word, all of sonido's work is now on its `main`, with three gaps the
+sketch had worked around fixed, and the sketch's pin has moved there (2026-12-09). The builder has
+answered calls 12 to 14. One thing still waits on the builder's ears: which voice the alarm should
+try (call 15).
 
-Then, recommended and not yet agreed: make the toy answer the question it was for. Does resolving
-the hanging chord feel good enough to want it tomorrow morning?
+Next, as recommended, and agreed to in passing on 2026-12-09: make the toy answer the question it
+was for. Does resolving the hanging chord feel good enough to want it tomorrow morning?
 
 On top of Piece 1, that means a phrase that stops on the dominant and climbs the ladder of pull, a
 touch on home to resolve it, snooze as the deceptive cadence with its walk home, and "ring in N

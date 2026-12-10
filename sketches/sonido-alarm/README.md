@@ -223,13 +223,13 @@ What a patch changes, and what it does not:
 
 ### Six candidates, measured at d02504e, 2026-12-09
 
-Nobody has heard these recordings. The voices are the six that the handoff named: the modal engine's
-VIBRAPHONE, KALIMBA and CRYSTAL BOWL, the FM engine's IRON BELL and DX GLASS EP, and the plucked
-string's SILK HARP. The first row is the sketch's own vibraphone, for comparison. They were first
-made on 2026-12-08 against sonido at 06dc48c, then only on the builder's machine and now part of
-`main`. Made again at the pin, every figure in the tables below moved by at most 0.1 dB, or one
-point of a share, but for DX GLASS EP's snooze at −11, whose levelling took another path (11 rounds,
-not 7) and ended with 0.6 dB more taken off its loudest strike.
+Nobody has heard these recordings. The voices are the six that the handoff of 2026-12-08 named: the
+modal engine's VIBRAPHONE, KALIMBA and CRYSTAL BOWL, the FM engine's IRON BELL and DX GLASS EP, and
+the plucked string's SILK HARP. The first row is the sketch's own vibraphone, for comparison. They
+were first made on 2026-12-08 against sonido at 06dc48c, then only on the builder's machine and now
+part of `main`. Made again at the pin, every figure in the tables below moved by at most 0.1 dB, or
+one point of a share, but for DX GLASS EP's snooze at −11, whose levelling took another path (11
+rounds, not 7) and ended with 0.6 dB more taken off its loudest strike.
 
 The ladder, `ring-and-resolve`:
 

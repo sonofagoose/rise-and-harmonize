@@ -6,8 +6,6 @@ wheel), and a sketch of the alarm's sound in sonido. The alarm itself is not bui
 
 ## Read in this order
 
-If `HANDOFF.md` is at the root, read it first: it is for a session on the builder's own machine.
-
 1. `README.md`: the whole design on one page, and what is built.
 2. `material/the-builders-words.md`: what the builder said, word for word.
 3. `DESIGN.md` (part one, the alarm), then `THE-DIAL.md` (part two, the clock face). A later part
@@ -28,7 +26,8 @@ If `HANDOFF.md` is at the root, read it first: it is for a session on the builde
 
 ## What is and is not decided
 
-- The builder decides what this is. So far the builder has given the direction and no more.
+- The builder decides what this is. So far the builder has given the direction, and answered calls
+  12, 13 and 14 (2026-12-09).
 - Never present a proposal as decided. Never call a thing built, heard or tested that isn't.
 - Open means not decided: ask the builder. `DECISIONS.md` says what stands in until then.
 - When the builder answers a call, quote the words, with the date, in `DECISIONS.md` and at the
@@ -45,14 +44,18 @@ From the builder:
 - "maintain coherence it shouldn't be overwhelming". Ambition goes into depth that is reached on
   purpose, and never into a busier face.
 - "go wild and have fun".
+- "I want this thing to actually teach Harmony theory and music theory and voice leading and
+  everything over time". Judge every piece by what a person can hear or do after it, over months and
+  years, and not only by how it feels that morning.
 
 Proposed, and what the design rests on until the builder says otherwise:
 
 - The five words: place, home, fan, hand, turn. A new idea that cannot be said with them is out.
 - Learning is pull. Nothing is explained unless it is tapped. No quiz, no score, no streak.
 - A plain stop is always there. The alarm always rings.
-- At alarm time the face offers one obvious touch. Which face shows when (Piece 1's full wheel, or
-  part two's fan, home and two hands) is call 12.
+- At alarm time the face offers one obvious touch. The full wheel is the face while awake; when the
+  alarm rings, everything outside the key dims and home glows (call 12, the builder's yes in
+  passing, 2026-12-09).
 - The alarm gets more dominant before it gets louder. Hold that by measuring loudness, not by ear
   alone.
 
@@ -122,8 +125,9 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
   2, 3, 5 and 7, the wheel of fifths with its 24 major and minor chords, keys, chords and changes.
   At `d02504e` both the synth crate, engines included, and the theory crate build without the
   standard library, for the browser (`wasm32-unknown-unknown`) and for the Daisy Seed's chip
-  (`thumbv7em-none-eabihf`); checked 2026-12-09. Whether sonido becomes this project's engine is
-  call 13.
+  (`thumbv7em-none-eabihf`); checked 2026-12-09. Sonido is this project's sound engine: "Sonido fs
+  the engine." (call 13, 2026-12-09). The builder's aim for it: "the best for anything that has to
+  drop from theory or music or synthesis" ("drop" reads as "draw").
 - At `d4b5816`, sonido's loudness meter gated blocks that did not overlap, its true peak read the
   sample peak, and its limiter's delay was not what it reported. The sketch worked around all three.
   Sonido's PR #11 fixed them (merged 2026-12-08), and the sketch now uses sonido's meter and limiter

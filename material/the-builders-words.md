@@ -61,6 +61,38 @@ Sent after a session on the builder's machine reported what the sonido checkout 
 > I want all of sonido's work to be solid and on main and prune any branches. what should I tell my
 > other session that's utilizing sonido?
 
+## 2026-12-09: the engine, the level, and what it has to teach
+
+Sent after the session on the builder's machine had moved the sketch to sonido's `main` and put four
+things to the builder: which voices the alarm should try, and calls 12, 13 and 14, each with its
+recommendation. One message. `/deep-research` is a command that starts a research task.
+
+> Sonido fs the engine. Yeah dude I told you that Master things to -11 and that's trusting my ears
+> and so f*** it it beats everything else and yeah all the other suggestions sure why not but hey
+> out of the whole ass project make sure it's going to like as a person you know like I want this
+> thing to actually teach Harmony theory and music theory and voice leading and everything over
+> time. /deep-research how other people like teach music theory and all this stuff and like how we
+> can like actually like you know make sonido the best for anything that has to drop from theory or
+> music or synthesis
+
+What had been put to the builder, word for word, so that "all the other suggestions" can be read
+against it:
+
+- Voices: "which of the six should the alarm try, once you've listened?" This was a question and not
+  a suggestion, and the message does not answer it.
+- Call 12, the face: "should the alarm show Piece 1's full wheel, or part two's quiet face (the fan,
+  home and two hands)? I recommend both. The wheel is the face while you're awake. When the alarm
+  rings, everything outside the key dims and home glows."
+- Call 13, sonido as the engine: "I recommend yes, under every surface. The resolve loop gets built
+  first on the toy's current browser sound, then the sound moves into sonido. Should the theory come
+  from `sonido-theory` too?"
+- Call 14, how loud: "−11 stays as your level. Two things are open: whether the −11 limiting costs
+  the notes their snap (the pair is for that), and how the levels work on the phone. My proposal:
+  −11 is the top of the ladder, and the steps before it play lower, set by ear."
+
+Two readings, marked as readings: "fs" is "for sure", and "drop from" is "draw from", since the
+message was dictated.
+
 ## The screenshot, described
 
 The picture itself is not in the repository. The repository is public, and the picture shows another
