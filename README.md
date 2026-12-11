@@ -39,8 +39,10 @@ the toy can answer the question it is for: does resolving the hanging chord feel
 it tomorrow morning?
 
 - Under the wheel there is one quiet word, "alarm". Tap it and choose when: now, or in 1 to 90
-  minutes. Keep the page open. It rings at the phone's media volume, and it asks the browser to keep
-  the screen on.
+  minutes. Keep the page open and the screen on: a web page cannot promise to ring once the phone
+  sleeps. It rings at the phone's media volume. It asks the browser to keep the screen on, but
+  browsers allow that only over https or on the computer serving the page, so on a phone over the
+  local network set the screen to stay on by hand.
 - When the alarm is set a minute or more ahead, a quiet drone on home, C and G, fades in over the
   last 45 seconds.
 - At the time, C, then F, then the dominant, G, which hangs, struck every two seconds. It gets more
