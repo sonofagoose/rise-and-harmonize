@@ -283,6 +283,120 @@ body {
   letter-spacing: 0.02em;
 }
 
+/* The face at alarm time (call 12): everything outside the key dims away, and the one obvious
+   touch glows. After the alarm, the wedge that was touched keeps a faint glow. */
+.wedge {
+  transition: opacity 600ms ease;
+}
+
+.dial-svg--alarm .wedge--muted {
+  opacity: 0.1;
+}
+
+.dial-svg--alarm .wedge--muted.wedge--active {
+  opacity: 1;
+}
+
+.dial-svg--alarm .hour-numeral:not(.hour-numeral--scale) {
+  opacity: 0.3;
+}
+
+.wedge--glow .wedge-shape {
+  animation: wedge-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes wedge-glow {
+  0%,
+  100% {
+    filter: brightness(1.16) drop-shadow(0 0 6px rgba(255, 226, 180, 0.6));
+  }
+  50% {
+    filter: brightness(1.5) drop-shadow(0 0 20px rgba(255, 230, 190, 1));
+  }
+}
+
+/* At alarm time the sounding chord shows by its shape in the centre; its wedge stays quiet, so
+   that the glow is the one obvious touch. */
+.dial-svg--alarm .wedge--active:not(.wedge--glow) .wedge-shape {
+  filter: brightness(1.04);
+  transform: none;
+}
+
+.wedge--touched .wedge-shape {
+  filter: brightness(1.08) drop-shadow(0 0 5px rgba(255, 226, 180, 0.4));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedge--glow .wedge-shape {
+    animation: none;
+    filter: brightness(1.36) drop-shadow(0 0 14px rgba(255, 230, 190, 0.9));
+  }
+}
+
+/* The quiet line under the dial: set the alarm, see when it rings, snooze, stop */
+.ring-controls {
+  min-height: 44px;
+  max-width: min(92vmin, 590px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 4px;
+}
+
+.ring-button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  border-radius: 20px;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring-button:hover {
+  color: var(--ink-bright);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ring-button:focus-visible {
+  outline: 1.5px solid rgba(242, 132, 107, 0.6);
+  outline-offset: 1px;
+}
+
+.ring-button--quiet {
+  color: var(--ink-muted);
+}
+
+.ring-controls[data-state='ringing'] .ring-button {
+  color: var(--ink-bright);
+  font-size: 15px;
+  padding: 10px 20px;
+}
+
+.ring-text {
+  color: var(--ink-muted);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  padding: 0 4px;
+}
+
+.ring-note {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
+
 @media (max-width: 500px) {
   .dial-mount {
     width: min(96vw, 94vmin);

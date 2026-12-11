@@ -3,11 +3,12 @@
 An alarm clock that teaches music theory and harmony by being music. Its face is a clock that is the
 circle of fifths.
 
-**Status, 2026-12-08: a design, and the first piece of a web toy.** The piece is a playable chord
-wheel. The alarm itself is not built: nothing in the toy hangs, resolves or tells the time yet.
-Nothing has been tested on mornings. The builder set the direction in a few sentences, kept word for
-word in `material/the-builders-words.md`. Everything past those sentences is a proposal that waits
-on the builder's yes.
+**Status, 2026-12-10: a design, and a web toy that rings.** The toy is a playable chord wheel, and
+it can be set to ring: the alarm hangs on the dominant, climbs the ladder of pull, and resolves when
+home is touched. It does not tell the time yet, and nothing has been tried on a nap or a morning.
+The builder set the direction in a few sentences, kept word for word in
+`material/the-builders-words.md`. Everything past those sentences is a proposal that waits on the
+builder's yes.
 
 ## Where it came from
 
@@ -31,15 +32,50 @@ and committed under the builder's name on 2026-11-27.
   major". Nothing is shown unless asked.
 - On a keyboard, 1 to 7 play the seven chords of C major.
 
-It is not yet an alarm. There is no time and no clock hands, no hanging dominant, no resolving, no
-snooze.
+It does not tell the time: there are no clock hands yet.
+
+**The resolve loop, on top of Piece 1** (`js/alarm.js`, `js/ring.js`). Built on 2026-12-10, so that
+the toy can answer the question it is for: does resolving the hanging chord feel good enough to want
+it tomorrow morning?
+
+- Under the wheel there is one quiet word, "alarm". Tap it and choose when: now, or in 1 to 90
+  minutes. Keep the page open. It rings at the phone's media volume, and it asks the browser to keep
+  the screen on.
+- When the alarm is set a minute or more ahead, a quiet drone on home, C and G, fades in over the
+  last 45 seconds.
+- At the time, C, then F, then the dominant, G, which hangs, struck every two seconds. It gets more
+  dominant before it gets louder: the triad, then G7, then G7♭9, then quicker with the A♭ an octave
+  up, and only then louder, in three steps of 3 dB. Measured, the two chords before the dominant and
+  all four rungs lie within 0.02 dB of one another, and each step adds about 3 dB (ITU-R BS.1770,
+  the ring rendered offline in Chrome).
+- The face goes quiet: everything outside the key dims away, home glows, and the sounding chord is
+  drawn in the centre, with its tritones across it.
+- Touch home and it resolves: B rises to C, F falls to E once the seventh has come, and the alarm is
+  over. Nothing is said afterwards. Tap the centre and it tells what happened, such as "G7♭9 to C ·
+  five to one"; tap again for the voices that moved by a semitone, such as "B rose to C · F fell to
+  E · A♭ fell to G".
+- Touch any other chord and it sounds, and then the dominant comes back. Nothing is a mistake.
+- Snooze is the deceptive cadence, G to Am. Five minutes later it rings again one fifth further out,
+  on Dm, with G glowing, and the way home is one touch per chord: Dm, G, C. Two snoozes start it on
+  Am.
+- The plain stop is always there: the word "stop", the Escape key, or holding anywhere for two
+  seconds.
+
+Its timings and levels are guesses, to be set by ear and by mornings. Call 1 in `DECISIONS.md` lists
+each one. The sound is still the browser's own synth, and the top of the ladder measures about −15.6
+LUFS in the page, under the builder's −11. Struck chords need a limiter to get there (the sketch
+took up to 16 dB off their peaks), and that comes with the move into sonido.
 
 To try it: there is no build step. Serve the folder (`python3 -m http.server 8000` from the
 repository's root) and open the page, on the same computer or from a phone on the same network.
+`?snooze=SECONDS` after the address sets the snooze, to try the walk home without waiting five
+minutes.
 
-Checked on 2026-12-08: `node --test tests/theory.test.mjs` passes 9 tests, the spellings and
-voicings of all 36 chords among them. `node tests/verify-browser.mjs` opens the page in headless
-Chrome, plays chords and measures the sound; it passed five runs in a row.
+Checked on 2026-12-10: `node --test tests/*.test.mjs` passes 20 tests, among them the spellings and
+voicings of all 36 chords, the alarm's ladder, walk and voice leading, and the loudness meter
+against EBU Tech 3341. `node tests/verify-browser.mjs` opens the page in headless Chrome. It plays
+chords, sets and rings the alarm, resolves it, snoozes and walks home, stops it three ways, and
+measures the sound; it passed three runs in a row.
 
 **A sketch of the alarm in sonido** (`sketches/sonido-alarm/`). The builder's Rust DSP framework,
 sonido, renders the alarm's core gesture to two short recordings: the ladder of pull on the dominant
@@ -131,11 +167,11 @@ Each cycle of the clock teaches one thing, and arrives at its own speed:
 | `DECISIONS.md`                    | What is settled, what was built, the open calls, and the bets.         |
 | `DESIGN.md`                       | Part one: the alarm.                                                   |
 | `THE-DIAL.md`                     | Part two: the clock face, and how much theory it carries.              |
-| `index.html`, `styles.css`, `js/` | Piece 1, the chord wheel.                                              |
-| `tests/`                          | The theory tests, and the check that drives the page in Chrome.        |
+| `index.html`, `styles.css`, `js/` | The web toy: Piece 1, the chord wheel, and the resolve loop.           |
+| `tests/`                          | The Node tests, and the check that drives the page in Chrome.          |
 | `sketches/sonido-alarm/`          | The alarm's core gesture rendered with sonido, and what was measured.  |
 | `art/`                            | The drawing of the time as a chord.                                    |
-| `tools/`                          | Wrapping a document, and redrawing the picture.                        |
+| `tools/`                          | Wrapping a document, redrawing the picture, and levelling the ring.    |
 | `CLAUDE.md`                       | How to work in this repository.                                        |
 
 Read the builder's words first, then part one, then part two. A later part corrects an earlier one,
@@ -157,13 +193,12 @@ alarm's voice. All of it is in `DECISIONS.md`.
 A session on the builder's machine picked this up on 2026-12-08: everything here runs there as it
 did before. At the builder's word, all of sonido's work is now on its `main`, with three gaps the
 sketch had worked around fixed, and the sketch's pin has moved there (2026-12-09). The builder has
-answered calls 12 to 14. One thing still waits on the builder's ears: which voice the alarm should
-try (call 15).
+answered calls 12 to 14. The resolve loop that was recommended next, and agreed to in passing on
+2026-12-09, is built (2026-12-10).
 
-Next, as recommended, and agreed to in passing on 2026-12-09: make the toy answer the question it
-was for. Does resolving the hanging chord feel good enough to want it tomorrow morning?
+Next is the builder's: try it, on a nap and then on mornings, with the page open on the phone, and
+say whether resolving the hanging chord feels good enough to want it tomorrow morning. Which voice
+the alarm should try waits on the builder's ears too (call 15).
 
-On top of Piece 1, that means a phrase that stops on the dominant and climbs the ladder of pull, a
-touch on home to resolve it, snooze as the deceptive cadence with its walk home, and "ring in N
-minutes", so a nap can test it. Then the sound moves into sonido, and then a native shell makes it a
-real alarm. Calls 1, 12 and 13 in `DECISIONS.md` say why, in that order.
+After that answer, the sound moves into sonido, mastered to −11 with sonido's limiter, and then a
+native shell makes it a real alarm. Calls 1, 12 and 13 in `DECISIONS.md` say why, in that order.

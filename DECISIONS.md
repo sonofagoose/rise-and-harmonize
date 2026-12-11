@@ -59,9 +59,35 @@ This is the ledger. The builder answered calls 12, 13 and 14 on 2026-12-09, and 
 
 1. **The first build.** A web toy for feel, or straight to a native alarm?
    - Answered in practice: the web toy came first (Piece 1). The native alarm is still ahead.
-   - Recommended next: make the toy answer the question it was for. Does resolving the hanging chord
-     feel good enough to want it tomorrow morning? Piece 1 cannot answer that yet, because nothing
-     in it hangs or resolves.
+   - Built 2026-12-10, as recommended and agreed to in passing on 2026-12-09: the resolve loop, on
+     top of Piece 1 (`README.md`, "What is built"). The toy can now ask the question it was for, and
+     only the builder's naps and mornings can answer it: does resolving the hanging chord feel good
+     enough to want it tomorrow morning?
+   - Where the design was silent, the toy chose. Each choice is a guess, to be set by ear and by
+     mornings:
+     - Before the dominant, a lead-in of I, then IV, 0.8 s apart, so that home is heard before the
+       dominant hangs over it.
+     - The dominant strikes every 2 s, four times on each rung. The quicker rung strikes every
+       second, eight times. Then come three steps of 3 dB, eight strikes each, to the top. The
+       sonido sketch's ladder is quicker (1.6 s and 0.8 s) to fit a 20-second recording.
+     - The rungs play 9 dB under the top. Measured in the page, the lead-in and every rung read
+       −24.3 LUFS, within 0.02 dB of one another, and the steps read −21.3, −18.4 and −15.6 (ITU-R
+       BS.1770, the ring rendered offline in Chrome; `node tools/level-ring.mjs`). The quicker rung,
+       struck twice as often, needed 1.5 dB less gain to read the same, and the lead-in 2.5 dB less.
+     - A quiet drone on C and G fades in over the 45 seconds before the time, when the alarm is set
+       a minute or more ahead.
+     - The snooze is five minutes (`?snooze=SECONDS` sets another). From vi, where two snoozes leave
+       the ring, a snooze lands on iii.
+     - Home resolves the alarm only from V. After a snooze the way home is the walk, one touch per
+       chord, with the next step glowing. Any other chord sounds, and the ring comes back after 1.6
+       s.
+     - The plain stop works three ways: the word "stop", the Escape key, and holding anywhere for
+       two seconds (part one's proposal; the length is a guess).
+     - The glow does not yet fade over mornings, and nothing is kept from one morning to the next.
+   - Not yet: the top of the ladder measures about −15.6 LUFS in the page, not −11 (call 14). Struck
+     chords need a lookahead limiter to reach −11 with the true peak under −2 dBTP (the sketch took
+     up to 16 dB off their peaks), and the browser's compressor is not one. The −11 comes with the
+     move into sonido.
 2. **Strict mode.** May the alarm ever insist on being resolved?
    - Recommended: the plain stop is always there. A stricter setting for heavy sleepers would be a
      choice and never the default.
@@ -237,12 +263,14 @@ The theory in the parts is arithmetic and has been checked. Each of these is a g
 until it is tried.
 
 - Resolving the hanging chord feels good enough to want again. This is the first question, and the
-  rest waits on it.
+  rest waits on it. The toy can ask it since 2026-12-10.
 - Each rung of the ladder of pull (triad, seventh, flat ninth) is felt as more urgent than the last,
   at the same loudness. The sonido sketch holds the loudness level as heard: mastered to −11 LUFS,
   the four rungs and home measure within 0.14 dB of one another (sonido's meter, with its blocks
   overlapping as the standard asks), and between −10.7 and −10.8 LUFS by ffmpeg's (2026-12-08, and
-  again at sonido `d02504e`, 2026-12-09). Whether the urgency rises is for ears.
+  again at sonido `d02504e`, 2026-12-09). The toy holds it too: in the page, the lead-in and the
+  four rungs measure within 0.02 dB of one another (2026-12-10). Whether the urgency rises is for
+  ears.
   - Corrected 2026-12-08: this line said that each rung measured −20.0 LUFS dry, and the quicker
     rung −20.3. That was sonido's meter with its blocks end to end, and the sketch then levelled
     each chord struck alone. Measured as the standard asks, levelling each chord alone leaves the

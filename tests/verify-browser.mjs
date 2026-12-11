@@ -1,155 +1,9 @@
+// Drive the page in headless Chrome and check what it does: Piece 1's wheel (sections 1 to 4),
+// the ring (sections 6 to 12), and both on a phone-sized screen (section 5, last). The sound is
+// measured through the page's own analyser and, for the ring's levels, rendered offline and
+// metered by ITU-R BS.1770 (js/loudness.js).
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { spawn } from 'node:child_process';
-
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const SHOT_DIR = process.env.SHOT_DIR || '';
-// The browser to drive: google-chrome on the PATH, or any Chrome or Chromium named in CHROME.
-const CHROME = process.env.CHROME || 'google-chrome';
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-};
-
-function startStaticServer() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      const cleanUrl = (req.url || '/').split('?')[0];
-      const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
-      const fullPath = path.resolve(ROOT, rel);
-      if (!fullPath.startsWith(ROOT) || !fs.existsSync(fullPath)) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
-      const ext = path.extname(fullPath);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      fs.createReadStream(fullPath).pipe(res);
-    });
-    server.listen(0, '127.0.0.1', () => {
-      const addr = server.address();
-      resolve({ server, url: `http://127.0.0.1:${addr.port}/` });
-    });
-  });
-}
-
-function launchChrome(userDataDir) {
-  return new Promise((resolve, reject) => {
-    const chrome = spawn(
-      CHROME,
-      [
-        '--headless=new',
-        '--remote-debugging-port=0',
-        `--user-data-dir=${userDataDir}`,
-        '--autoplay-policy=no-user-gesture-required',
-        '--no-first-run',
-        '--no-default-browser-check',
-        '--disable-extensions',
-        // Without these, Chrome downloads components (Widevine and others) into the profile
-        // while it shuts down, and the profile cannot be deleted.
-        '--disable-component-update',
-        '--disable-background-networking',
-        '--window-size=1280,800',
-        // Chrome refuses to run as root without this (in a container, for one).
-        ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
-        'about:blank',
-      ],
-      { stdio: ['ignore', 'pipe', 'pipe'] }
-    );
-
-    let stderrBuf = '';
-    const timer = setTimeout(() => {
-      chrome.kill('SIGKILL');
-      reject(new Error(`Timed out waiting for Chrome DevTools. stderr:\n${stderrBuf}`));
-    }, 15000);
-
-    chrome.stderr.on('data', (chunk) => {
-      stderrBuf += chunk.toString();
-      const m = stderrBuf.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:(\d+)\/[^\s]+)/);
-      if (m) {
-        clearTimeout(timer);
-        resolve({ chrome, port: Number(m[2]) });
-      }
-    });
-
-    chrome.on('exit', (code) => {
-      clearTimeout(timer);
-      reject(new Error(`Chrome exited early (${code}). stderr:\n${stderrBuf}`));
-    });
-  });
-}
-
-async function connectPageCDP(port) {
-  const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-  const targets = await res.json();
-  const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-  assert.ok(pageTarget, 'Expected a Chrome page target');
-
-  const ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, { once: true });
-    ws.addEventListener('error', reject, { once: true });
-  });
-
-  let nextId = 1;
-  const pending = new Map();
-  const listeners = new Map();
-
-  ws.addEventListener('message', (event) => {
-    const msg = JSON.parse(String(event.data));
-    if (msg.id && pending.has(msg.id)) {
-      const { resolve, reject } = pending.get(msg.id);
-      pending.delete(msg.id);
-      if (msg.error) reject(new Error(`${msg.error.message} (${msg.error.code})`));
-      else resolve(msg.result);
-    } else if (msg.method && listeners.has(msg.method)) {
-      for (const fn of listeners.get(msg.method)) fn(msg.params);
-    }
-  });
-
-  function send(method, params = {}) {
-    const id = nextId++;
-    return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-
-  function on(method, fn) {
-    if (!listeners.has(method)) listeners.set(method, []);
-    listeners.get(method).push(fn);
-  }
-
-  async function evaluate(expression) {
-    const res = await send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (res.exceptionDetails) {
-      throw new Error(`Page eval error: ${JSON.stringify(res.exceptionDetails)}`);
-    }
-    return res.result ? res.result.value : undefined;
-  }
-
-  async function screenshot(filename) {
-    if (!SHOT_DIR) return;
-    fs.mkdirSync(SHOT_DIR, { recursive: true });
-    const { data } = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(SHOT_DIR, filename), Buffer.from(data, 'base64'));
-  }
-
-  return { ws, send, on, evaluate, screenshot };
-}
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+import { withPage, addScript, sleep } from './chrome.mjs';
 
 async function wedgeCenterPoint(cdp, chordId) {
   return cdp.evaluate(`(() => {
@@ -159,43 +13,58 @@ async function wedgeCenterPoint(cdp, chordId) {
   })()`);
 }
 
+async function press(cdp, pt, holdMs = 60) {
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
+  await sleep(holdMs);
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
+}
+
+async function touchWedge(cdp, chordId) {
+  await press(cdp, await wedgeCenterPoint(cdp, chordId));
+}
+
+async function controlPoint(cdp, selector) {
+  return cdp.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+}
+
+async function clickControl(cdp, selector) {
+  const pt = await controlPoint(cdp, selector);
+  assert.ok(pt, `Expected a control: ${selector}`);
+  await press(cdp, pt);
+}
+
+const ringState = (cdp) => cdp.evaluate('window.__RH_DEBUG__.getState()');
+
+async function waitFor(cdp, predicateSrc, timeoutMs, what) {
+  const until = Date.now() + timeoutMs;
+  for (;;) {
+    const ok = await cdp.evaluate(`(() => { const s = window.__RH_DEBUG__.getState(); return Boolean(${predicateSrc}); })()`);
+    if (ok) return;
+    if (Date.now() > until) {
+      const s = await ringState(cdp);
+      throw new Error(`Timed out waiting for ${what}: ${JSON.stringify(s.ring)}`);
+    }
+    await sleep(60);
+  }
+}
+
+async function centreTap(cdp) {
+  await clickControl(cdp, '.centre-hit-target');
+  await sleep(60);
+  return cdp.evaluate(`({
+    visible: document.getElementById('pull-detail').classList.contains('pull-detail--visible'),
+    primary: document.getElementById('pull-primary').textContent,
+    secondary: document.getElementById('pull-secondary').textContent,
+  })`);
+}
+
 async function run() {
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rh-chrome-'));
-  const { server, url } = await startStaticServer();
-  let chrome = null;
-  let cdp = null;
-
-  try {
-    const launched = await launchChrome(userDataDir);
-    chrome = launched.chrome;
-    cdp = await connectPageCDP(launched.port);
-
-    const consoleErrors = [];
-    const pageExceptions = [];
-
-    await cdp.send('Page.enable');
-    await cdp.send('Runtime.enable');
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: 1280,
-      height: 800,
-      deviceScaleFactor: 2,
-      mobile: false,
-    });
-
-    cdp.on('Runtime.consoleAPICalled', (params) => {
-      if (params.type === 'error') {
-        consoleErrors.push(params.args.map((a) => a.value || a.description).join(' '));
-      }
-    });
-    cdp.on('Runtime.exceptionThrown', (params) => {
-      pageExceptions.push(params.exceptionDetails.text);
-    });
-
-    const loadDone = new Promise((resolve) => cdp.on('Page.loadEventFired', resolve));
-    await cdp.send('Page.navigate', { url });
-    await loadDone;
-    await sleep(250);
-
+  await withPage(async ({ cdp, consoleErrors, pageExceptions }) => {
     // 1. Resting state checks (full 36-chord Circle of Fifths, 7 lit C-major chords, silent until touched).
     const resting = await cdp.evaluate(`(() => {
       const svg = document.querySelector('.dial-svg');
@@ -354,6 +223,180 @@ async function run() {
     const pullDismissed = await cdp.evaluate(`document.getElementById('pull-detail').getAttribute('aria-hidden') === 'true'`);
     assert.equal(pullDismissed, true, 'Third centre tap should cleanly hide pull detail');
 
+
+    // 6. The ring's levels, by measurement: rendered offline, metered rung by rung. Every rung, and
+    // the two chords before the dominant, at one loudness; louder only after the last rung.
+    await addScript(cdp, 'js/loudness.js');
+    const measured = await cdp.evaluate('window.__RH_DEBUG__.ring.measure({ seconds: 70 })');
+    const byStage = Object.fromEntries(measured.rows.map((r) => [r.stage, r.lufs]));
+    const levelled = ['leadIn', 'triad', 'seventh', 'flatNinth', 'quicker'].map((k) => byStage[k]);
+    const spread = Math.max(...levelled) - Math.min(...levelled);
+    assert.ok(
+      spread <= 0.5,
+      `The lead-in and the rungs must measure one loudness, within 0.5 dB; they lie ${spread.toFixed(2)} dB apart. ` +
+        'If the sound has changed, run node tools/level-ring.mjs and copy its trims into js/alarm.js.'
+    );
+    assert.ok(byStage.louder1 > byStage.quicker + 2, 'The first loudness step must be louder than the last rung');
+    assert.ok(byStage.louder2 > byStage.louder1 + 2, 'The second loudness step must be louder than the first');
+    assert.ok(byStage.louder3 > byStage.louder2 + 2, 'The third loudness step must be louder than the second');
+    assert.ok(measured.peakDb < -1, `The ring must not clip: sample peak ${measured.peakDb.toFixed(2)} dBFS`);
+    console.log('The ring, rendered offline and metered stage by stage (ITU-R BS.1770):');
+    console.table(measured.rows.map((r) => ({ stage: r.stage, chord: r.symbol, from: r.start, to: r.end, LUFS: Number(r.lufs.toFixed(2)) })));
+
+    // 7. Setting the alarm: one quiet word at rest, the times to ring in on a tap, and close.
+    const idleControls = await cdp.evaluate(
+      `Array.from(document.querySelectorAll('#ring-controls button')).map((b) => b.textContent)`
+    );
+    assert.deepEqual(idleControls, ['alarm'], 'At rest the only control is "alarm"');
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    const choices = await cdp.evaluate(
+      `Array.from(document.querySelectorAll('#ring-controls button[data-action="arm"]')).map((b) => b.dataset.minutes)`
+    );
+    assert.deepEqual(choices, ['0', '1', '5', '10', '20', '30', '45', '60', '90']);
+    await clickControl(cdp, '#ring-controls button[data-action="close"]');
+    assert.deepEqual(
+      await cdp.evaluate(`Array.from(document.querySelectorAll('#ring-controls button')).map((b) => b.textContent)`),
+      ['alarm']
+    );
+
+    // 8. Ring now. The face dims outside the key and home glows; the lead-in gives way to the
+    // dominant; snooze and stop are there.
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="0"]');
+    await waitFor(cdp, "s.ring.state === 'ringing'", 2000, 'the ring');
+    const face = await cdp.evaluate(`(() => {
+      const s = window.__RH_DEBUG__.getState();
+      const muted = document.querySelector('.wedge--muted');
+      return {
+        alarmMode: s.dial.alarmMode,
+        glow: s.dial.glowChordId,
+        mutedOpacity: Number(getComputedStyle(muted).opacity),
+        buttons: Array.from(document.querySelectorAll('#ring-controls button')).map((b) => b.textContent),
+      };
+    })()`);
+    assert.equal(face.alarmMode, true, 'At alarm time the face is the quiet one');
+    assert.equal(face.glow, 'major-0', 'At alarm time home glows');
+    assert.deepEqual(face.buttons, ['snooze', 'stop']);
+    await sleep(700); // the dimming is a 600 ms fade
+    const dimmed = await cdp.evaluate(`Number(getComputedStyle(document.querySelector('.wedge--muted')).opacity)`);
+    assert.ok(dimmed < 0.2, `Chords outside the key must dim away at alarm time (opacity ${dimmed})`);
+    await waitFor(cdp, "s.ring.sounding && s.ring.sounding.key === 'triad'", 2500, 'the dominant triad');
+    const hanging = await ringState(cdp);
+    assert.equal(hanging.dial.activeChordId, 'major-1', 'The face shows the dominant sounding');
+    assert.deepEqual(hanging.dial.polygonPlaces.slice().sort((a, b) => a - b), [1, 2, 5], 'G, B and D on the dial');
+    assert.ok(hanging.audio.rms > 0.002, `The dominant must sound (${hanging.audio.rms})`);
+    await cdp.screenshot('ring-desktop-hanging.png');
+
+    // 9. A chord off the walk is heard, and then the dominant returns. Nothing is a mistake.
+    await touchWedge(cdp, 'minor-0');
+    await sleep(150);
+    const offWalk = await ringState(cdp);
+    assert.equal(offWalk.ring.state, 'ringing', 'Touching another chord does not end the alarm');
+    assert.equal(offWalk.dial.activeChordId, 'minor-0', 'The touched chord shows while it sounds');
+    await waitFor(cdp, "s.ring.sounding && s.dial.activeChordId === 'major-1'", 2500, 'the dominant to return');
+
+    // 10. Touch home: it resolves, the alarm is over, and the pull layer tells what happened only
+    // when asked.
+    await touchWedge(cdp, 'major-0');
+    await sleep(200);
+    const resolved = await ringState(cdp);
+    assert.equal(resolved.ring.state, 'idle');
+    assert.equal(resolved.ring.lastEvent, 'resolved');
+    assert.equal(resolved.dial.alarmMode, false);
+    assert.equal(resolved.dial.glowChordId, null);
+    assert.equal(resolved.dial.touchedChordId, 'major-0', 'Home keeps a faint glow after it is touched');
+    assert.deepEqual(resolved.dial.polygonPlaces.slice().sort((a, b) => a - b), [0, 1, 4], 'C, E and G on the dial');
+    assert.ok(resolved.audio.rms > 0.002, `Home must sound (${resolved.audio.rms})`);
+    assert.equal(
+      await cdp.evaluate(`document.getElementById('pull-detail').getAttribute('aria-hidden')`),
+      'true',
+      'After the alarm, nothing is said unless asked'
+    );
+    const told1 = await centreTap(cdp);
+    assert.ok(told1.visible && told1.primary.includes('to C') && told1.primary.includes('five to one'), `Pull depth 1: ${told1.primary}`);
+    const told2 = await centreTap(cdp);
+    assert.ok(told2.secondary.includes('B rose to C'), `Pull depth 2: ${told2.secondary}`);
+    await cdp.screenshot('ring-desktop-resolved-pull.png');
+    await centreTap(cdp);
+
+    // 11. Snooze: the deceptive cadence, a wait, and the next ring one fifth further out, at ii.
+    // The walk home is one touch per chord: G, then C. Home is not reached from ii in one touch.
+    await cdp.evaluate('window.__RH_DEBUG__.ring.setSnoozeSeconds(2.5)');
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="0"]');
+    await waitFor(cdp, "s.ring.sounding && s.ring.sounding.key === 'triad'", 3000, 'the dominant triad');
+    await clickControl(cdp, '#ring-controls button[data-action="snooze"]');
+    await sleep(150);
+    const snoozed = await ringState(cdp);
+    assert.equal(snoozed.ring.state, 'snoozed');
+    assert.equal(snoozed.dial.activeChordId, 'minor-0', 'The snooze lands on vi');
+    assert.ok(snoozed.ring.lastMove.primary.includes('G to Am') && snoozed.ring.lastMove.primary.includes('five to six'), snoozed.ring.lastMove.primary);
+    assert.deepEqual(
+      await cdp.evaluate(`Array.from(document.querySelectorAll('#ring-controls button')).map((b) => b.textContent)`),
+      ['stop']
+    );
+    await waitFor(cdp, "s.ring.state === 'ringing'", 4000, 'the ring after the snooze');
+    const again = await ringState(cdp);
+    assert.equal(again.ring.stand, 'Dm', 'One snooze: the ring stands on ii');
+    assert.equal(again.dial.glowChordId, 'major-1', 'and G glows, the next step home');
+    await waitFor(cdp, "s.dial.activeChordId === 'minor-11'", 1500, 'ii on the face');
+    await touchWedge(cdp, 'major-0');
+    await sleep(150);
+    assert.equal((await ringState(cdp)).ring.state, 'ringing', 'From ii, home is two steps away');
+    await waitFor(cdp, "s.dial.activeChordId === 'minor-11'", 2500, 'ii to return');
+    await touchWedge(cdp, 'major-1');
+    await sleep(150);
+    const onV = await ringState(cdp);
+    assert.equal(onV.ring.stand, 'G');
+    assert.equal(onV.dial.glowChordId, 'major-0', 'On V, home glows');
+    assert.equal(onV.ring.sounding.key, 'seventh', 'On the walk the dominant arrives as V7');
+    await touchWedge(cdp, 'major-0');
+    await sleep(150);
+    const walked = await ringState(cdp);
+    assert.equal(walked.ring.lastEvent, 'resolved');
+    const walk1 = await centreTap(cdp);
+    assert.ok(walk1.primary.includes('Dm to G7 to C') && walk1.primary.includes('two, five, one'), `Walk depth 1: ${walk1.primary}`);
+    const walk2 = await centreTap(cdp);
+    assert.ok(walk2.secondary.includes('B rose to C') && walk2.secondary.includes('F fell to E'), `Walk depth 2: ${walk2.secondary}`);
+    await centreTap(cdp);
+
+    // 12. The plain stop, always there: hold anywhere for two seconds, or press stop, or Escape;
+    // and an alarm set for later can be cancelled.
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="0"]');
+    await waitFor(cdp, "s.ring.state === 'ringing'", 2000, 'the ring');
+    await press(cdp, { x: 40, y: 40 }, 2300);
+    await sleep(100);
+    assert.equal((await ringState(cdp)).ring.lastEvent, 'stopped', 'Holding anywhere for two seconds stops it');
+    await sleep(1600);
+    const quiet = await ringState(cdp);
+    assert.ok(quiet.audio.rms < 0.003, `After the stop it falls silent (${quiet.audio.rms})`);
+
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="0"]');
+    await waitFor(cdp, "s.ring.state === 'ringing'", 2000, 'the ring');
+    await clickControl(cdp, '#ring-controls button[data-action="stop"]');
+    assert.equal((await ringState(cdp)).ring.lastEvent, 'stopped', 'The stop button stops it');
+
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="0"]');
+    await waitFor(cdp, "s.ring.state === 'ringing'", 2000, 'the ring');
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await sleep(100);
+    assert.equal((await ringState(cdp)).ring.lastEvent, 'stopped', 'Escape stops it');
+
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    await clickControl(cdp, '#ring-controls button[data-minutes="1"]');
+    await sleep(150);
+    const armed = await ringState(cdp);
+    assert.equal(armed.ring.state, 'armed');
+    const armedText = await cdp.evaluate(`document.getElementById('ring-controls').textContent`);
+    assert.ok(/rings at \d\d:\d\d/.test(armedText), `The time it rings is shown: ${armedText}`);
+    await clickControl(cdp, '#ring-controls button[data-action="stop"]');
+    assert.equal((await ringState(cdp)).ring.state, 'idle', 'A set alarm can be cancelled');
+    await sleep(300);
+
     // 5. Mobile viewport check (390x844, portrait phone).
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
@@ -372,30 +415,23 @@ async function run() {
       };
     })()`);
     assert.ok(mobile.fits && mobile.noHorizontalOverflow, `Mobile dial layout overflowed: ${JSON.stringify(mobile)}`);
+    await clickControl(cdp, '#ring-controls button[data-action="open"]');
+    const mobileControls = await cdp.evaluate(`(() => {
+      const r = document.getElementById('ring-controls').getBoundingClientRect();
+      const d = document.querySelector('.dial-svg').getBoundingClientRect();
+      return { fits: r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth, dialFits: d.top >= 0 };
+    })()`);
+    assert.ok(mobileControls.fits && mobileControls.dialFits, `Mobile ring controls overflowed: ${JSON.stringify(mobileControls)}`);
+    await cdp.screenshot('ring-mobile-choosing.png');
+    await clickControl(cdp, '#ring-controls button[data-action="close"]');
     await cdp.screenshot('piece1-mobile-G.png');
 
     assert.deepEqual(consoleErrors, [], `Console errors encountered: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageExceptions, [], `Uncaught exceptions encountered: ${pageExceptions.join('; ')}`);
 
-    console.log('Browser verification passed across all 7 C-major chords, outside chords (D, Fm), pull reveal, and mobile layout:');
+    console.log('Browser verification passed: Piece 1 (all 7 C-major chords, outside chords D and Fm, pull reveal), the ring (levels, setting, ringing, touches, resolve, snooze and the walk home, the plain stops) and the mobile layout:');
     console.table(audioSummary);
-  } finally {
-    if (cdp && cdp.ws) cdp.ws.close();
-    if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
-      // Chrome writes to its profile while it shuts down, so wait for it to exit (at most
-      // five seconds) before deleting the profile. Deleting it first failed with ENOTEMPTY.
-      const exited = new Promise((resolve) => chrome.once('exit', resolve));
-      chrome.kill('SIGTERM');
-      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
-    }
-    server.close();
-    try {
-      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch (err) {
-      // The verification's result stands; only a temporary folder is left behind.
-      console.warn(`Could not delete Chrome's temporary profile ${userDataDir}: ${err.code}`);
-    }
-  }
+  });
 }
 
 run().catch((err) => {

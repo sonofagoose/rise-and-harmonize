@@ -301,6 +301,9 @@ tomorrow morning?**
 If the answer is yes, the native shell is worth building. If it is no, nothing else in this document
 matters until it is.
 
+Built on 2026-12-10, in the web toy: see `README.md`, "What is built". Call 1 in `DECISIONS.md`
+lists what it chose where this part is silent.
+
 ## Sources
 
 - McFarlane, Garcia, Verhagen and Dyer, "Alarm tones, music and their elements: Analysis of reported

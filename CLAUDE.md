@@ -1,8 +1,9 @@
 # rise-and-harmonize
 
 An alarm clock that teaches music theory and harmony by being music, on a clock face that is the
-circle of fifths. This repository holds the design, the first piece of a web toy (a playable chord
-wheel), and a sketch of the alarm's sound in sonido. The alarm itself is not built yet.
+circle of fifths. This repository holds the design, a web toy (a playable chord wheel that can be
+set to ring, as the alarm will, in the browser), and a sketch of the alarm's sound in sonido. The
+native alarm is not built yet.
 
 ## Read in this order
 
@@ -86,10 +87,11 @@ other sessions work.
 
 ```
 python3 -m http.server 8000                           # serve the toy; no build step
-node --test tests/theory.test.mjs                     # the theory tests
+node --test tests/*.test.mjs                          # the Node tests: theory, the alarm, the meter
 node tests/verify-browser.mjs                         # drive the page in headless Chrome
 SHOT_DIR=DIR node tests/verify-browser.mjs            # the same, saving screenshots to DIR
 cargo run --release --manifest-path sketches/sonido-alarm/Cargo.toml -- OUT_DIR  # the sketch
+node tools/level-ring.mjs                             # meter the ring, and find trims that level it
 python3 tools/wrapmd.py FILE FILE                     # wrap a document to 100 columns
 python3 tools/dial.py art/time-is-a-chord.svg         # redraw the picture
 node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render it at double size
@@ -97,7 +99,11 @@ node tools/shot.js art/time-is-a-chord.svg art/time-is-a-chord.png 2   # render 
 
 - `verify-browser.mjs` launches `google-chrome`, or the Chrome or Chromium named in `CHROME`. It
   measures the sound through the page's own analyser, so it needs no sound card, and it passes
-  `--autoplay-policy=no-user-gesture-required` so the page may start audio without a touch.
+  `--autoplay-policy=no-user-gesture-required` so the page may start audio without a touch. It also
+  sets and rings the alarm, resolves it, snoozes and walks home, and stops it three ways, and it
+  renders the ring offline and meters it by ITU-R BS.1770 (`js/loudness.js`) to check that the rungs
+  measure one loudness. If the sound changes and they drift apart, `node tools/level-ring.mjs`
+  prints new trims for `RUNG_TRIM_DB` in `js/alarm.js`.
 - The sonido sketch fetches sonido from GitHub at a pinned commit, `d02504e`, sonido's `main` on
   2026-12-08. It masters to −11 LUFS, the builder's level. A second argument masters to another
   level, and a third plays the chords with one of sonido's twelve factory patches: `-- OUT_DIR -16`,

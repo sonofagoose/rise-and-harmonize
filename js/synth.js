@@ -50,8 +50,13 @@
     return buffer;
   }
 
-  function createSynth() {
+  // `options.context` binds the synth to an AudioContext made elsewhere, such as an
+  // OfflineAudioContext for rendering the ring to measure it. Without it the synth makes its own
+  // AudioContext on the first sound.
+  function createSynth(options) {
+    const given = options && options.context ? options.context : null;
     let ctx = null;
+    let offline = false;
     let bassWave = null;
     let upperWave = null;
     let chordBus = null;
@@ -64,15 +69,20 @@
 
     function initContext() {
       if (ctx) return ctx;
-      const AudioCtx =
-        (typeof window !== 'undefined' &&
-          (window.AudioContext || window.webkitAudioContext)) ||
-        null;
-      if (!AudioCtx) {
-        throw new Error('Web Audio API is unavailable in this browser.');
+      if (given) {
+        ctx = given;
+      } else {
+        const AudioCtx =
+          (typeof window !== 'undefined' &&
+            (window.AudioContext || window.webkitAudioContext)) ||
+          null;
+        if (!AudioCtx) {
+          throw new Error('Web Audio API is unavailable in this browser.');
+        }
+        ctx = new AudioCtx();
       }
-
-      ctx = new AudioCtx();
+      offline =
+        typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
 
       bassWave = ctx.createPeriodicWave(
         new Float32Array(BASS_HARMONICS.length),
@@ -141,12 +151,20 @@
 
     async function ensureReady() {
       const audioCtx = initContext();
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx.state === 'suspended' && !offline) {
         await audioCtx.resume();
       }
       return audioCtx.state;
     }
 
+    function currentTime() {
+      return initContext().currentTime;
+    }
+
+    // Play a chord. By default it starts now and sounds until released. `options.when` starts it
+    // later, on the audio clock (seconds), and `options.durationSec` releases it by itself that
+    // long after it starts: the ring schedules its strikes ahead this way, so they keep time even
+    // when the page's timers are slowed.
     function playChord(midiNotes, options) {
       const opts = options || {};
       const velocity = typeof opts.velocity === 'number' ? opts.velocity : 1.0;
@@ -155,7 +173,7 @@
       const crossfadePrevious = opts.crossfadePrevious !== false;
 
       const audioCtx = initContext();
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx.state === 'suspended' && !offline) {
         audioCtx.resume().catch(() => {});
       }
 
@@ -165,7 +183,10 @@
         }
       }
 
-      const now = audioCtx.currentTime;
+      const now =
+        typeof opts.when === 'number'
+          ? Math.max(audioCtx.currentTime, opts.when)
+          : audioCtx.currentTime;
       const sorted = midiNotes.slice().sort((a, b) => a - b);
       const upperCount = Math.max(1, sorted.length - 1);
       const panSpread = [-0.06, -0.22, 0.08, 0.24];
@@ -283,6 +304,18 @@
         );
         chordGain.gain.exponentialRampToValueAtTime(0.0001, releaseAt + fade);
 
+        if (offline) {
+          // Rendering offline runs faster than the clock, so no timers: the oscillators are told
+          // when to stop, once, and the rendering ends with them.
+          stopped = true;
+          for (const osc of oscillators) {
+            try {
+              osc.stop(stopAt);
+            } catch (_) {}
+          }
+          return;
+        }
+
         if (cleanupTimer) clearTimeout(cleanupTimer);
         const delayMs = Math.max(50, (stopAt - audioCtx.currentTime + 0.06) * 1000);
         cleanupTimer = setTimeout(() => {
@@ -326,9 +359,88 @@
         },
       };
 
-      activeHandles.add(handle);
       ringingHandles.add(handle);
+      if (typeof opts.durationSec === 'number') {
+        // A strike: it lets itself go, so it is never held.
+        released = true;
+        scheduleStop(now + Math.max(0, opts.durationSec), releaseSec);
+      } else {
+        activeHandles.add(handle);
+      }
       return handle;
+    }
+
+    // A quiet drone on home: each note a soft sine with a little of its octave, fading in from
+    // `options.when` over `options.fadeInSec`, held until stopped. Before the alarm rings it says
+    // where home is (DESIGN.md, "The morning").
+    function startDrone(midiNotes, options) {
+      const opts = options || {};
+      const audioCtx = initContext();
+      const start =
+        typeof opts.when === 'number' ? Math.max(audioCtx.currentTime, opts.when) : audioCtx.currentTime;
+      const fadeIn = Math.max(0.05, typeof opts.fadeInSec === 'number' ? opts.fadeInSec : 20);
+      const level = typeof opts.level === 'number' ? opts.level : 0.03;
+
+      const droneGain = audioCtx.createGain();
+      droneGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      droneGain.gain.setValueAtTime(0.0001, start);
+      droneGain.gain.exponentialRampToValueAtTime(level, start + fadeIn);
+      droneGain.connect(chordBus);
+
+      const oscillators = [];
+      const nodes = [droneGain];
+      for (const midi of midiNotes) {
+        const freq = theory.midiToFreq(midi);
+        for (const [mult, amp] of [[1, 1.0], [2, 0.18]]) {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, start);
+          const g = audioCtx.createGain();
+          g.gain.value = amp / midiNotes.length;
+          osc.connect(g);
+          g.connect(droneGain);
+          osc.start(start);
+          oscillators.push(osc);
+          nodes.push(g);
+        }
+      }
+
+      let scheduledStop = Infinity;
+      return {
+        startTime: start,
+        // Fade out from `atSec` (audio clock; default now) over `fadeSec`, then stop. It can be
+        // scheduled ahead and called again to stop sooner; a later call never delays an earlier one.
+        stop(fadeSec, atSec) {
+          const fade = typeof fadeSec === 'number' ? fadeSec : 2;
+          const at = typeof atSec === 'number' ? Math.max(audioCtx.currentTime, atSec) : audioCtx.currentTime;
+          const stopAt = at + fade + 0.1;
+          if (stopAt >= scheduledStop) return;
+          scheduledStop = stopAt;
+          if (typeof droneGain.gain.cancelAndHoldAtTime === 'function') {
+            // Holds whatever the fade-in has reached at that moment, even if it is still rising.
+            droneGain.gain.cancelAndHoldAtTime(at);
+          } else {
+            const held = at >= start + fadeIn ? level : Math.max(0.0001, droneGain.gain.value);
+            droneGain.gain.cancelScheduledValues(at);
+            droneGain.gain.setValueAtTime(held, at);
+          }
+          droneGain.gain.exponentialRampToValueAtTime(0.0001, at + fade);
+          for (const osc of oscillators) {
+            try {
+              osc.stop(stopAt);
+            } catch (_) {}
+          }
+          if (!offline) {
+            setTimeout(() => {
+              for (const node of nodes) {
+                try {
+                  node.disconnect();
+                } catch (_) {}
+              }
+            }, Math.max(50, (stopAt - audioCtx.currentTime + 0.2) * 1000));
+          }
+        },
+      };
     }
 
     function stopAll(fadeSec) {
@@ -400,7 +512,9 @@
 
     return {
       ensureReady,
+      currentTime,
       playChord,
+      startDrone,
       stopAll,
       getDiagnostics,
     };

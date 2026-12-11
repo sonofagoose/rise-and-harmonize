@@ -135,7 +135,7 @@ test('bass synth harmonics carry strong upper partials for small phone speakers'
 
 test('design laws: no streaks, points, badges, scores, or buzzer copy in static files', () => {
   const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-  const files = ['index.html', 'styles.css', 'js/theory.js', 'js/app.js', 'js/dial.js'];
+  const files = ['index.html', 'styles.css', 'js/theory.js', 'js/app.js', 'js/dial.js', 'js/alarm.js', 'js/ring.js', 'js/loudness.js'];
   const gamification = /\b(streak|score|badge|leaderboard|buzzer|wrong)\b/i;
 
   for (const rel of files) {

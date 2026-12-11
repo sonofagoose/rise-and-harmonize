@@ -431,10 +431,43 @@
       currentPolygonPlaces = [];
     }
 
+    // The face at alarm time (call 12): everything outside the key dims away, and the one obvious
+    // touch glows. After the alarm, the wedge that was touched keeps a faint glow (DESIGN.md, "The
+    // pull layer").
+    let alarmMode = false;
+    let glowChordId = null;
+    let touchedChordId = null;
+
+    function setAlarmMode(on) {
+      alarmMode = Boolean(on);
+      svg.classList.toggle('dial-svg--alarm', alarmMode);
+    }
+
+    function markOne(currentId, nextId, className) {
+      if (currentId !== null && wedgeNodes.has(currentId)) {
+        wedgeNodes.get(currentId).classList.remove(className);
+      }
+      if (nextId !== null && wedgeNodes.has(nextId)) {
+        wedgeNodes.get(nextId).classList.add(className);
+      }
+      return nextId;
+    }
+
+    function setGlow(chordId) {
+      glowChordId = markOne(glowChordId, chordId === undefined ? null : chordId, 'wedge--glow');
+    }
+
+    function setTouched(chordId) {
+      touchedChordId = markOne(touchedChordId, chordId === undefined ? null : chordId, 'wedge--touched');
+    }
+
     function getState() {
       return {
         activeChordId,
         polygonPlaces: currentPolygonPlaces.slice(),
+        alarmMode,
+        glowChordId,
+        touchedChordId,
       };
     }
 
@@ -446,6 +479,9 @@
       setActiveChord,
       showChordPolygon,
       clearVisuals,
+      setAlarmMode,
+      setGlow,
+      setTouched,
       getState,
     };
   }
