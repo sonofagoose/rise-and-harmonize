@@ -174,6 +174,8 @@ Each cycle of the clock teaches one thing, and arrives at its own speed:
 | `sketches/sonido-alarm/`          | The alarm's core gesture rendered with sonido, and what was measured.  |
 | `art/`                            | The drawing of the time as a chord.                                    |
 | `tools/`                          | Wrapping a document, redrawing the picture, and levelling the ring.    |
+| `reports/`                        | Research reports. Their recommendations are proposals.                 |
+| `research_notes/`                 | The notes behind each report, source by source.                        |
 | `CLAUDE.md`                       | How to work in this repository.                                        |
 
 Read the builder's words first, then part one, then part two. A later part corrects an earlier one,
